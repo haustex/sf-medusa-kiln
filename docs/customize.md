@@ -347,7 +347,9 @@ estimate when medusa-fulfillment-zone-rate is installed (truck), then these note
 plain text (check icon); the icons are listed in `src/lib/notes.ts` (`check`, `truck`, `package`, `hand`, `ruler`,
 `undo`, `shield`, `leaf`, `trees`, `gift`, `clock`, `sparkles`, `badge`, `hammer`). `[label](href)` inside a text
 becomes a link with a dotted underline: a market-relative path ("/custom") gets the market prefix, an absolute URL
-opens in a new tab. `[]` keeps only the availability row.
+opens in a new tab. `metadata: "key"` limits a row to products whose metadata key is `true` (or `"true"`), e.g.
+`{ icon: "hand", text: { en: "Handmade", id: "Buatan tangan" }, metadata: "handmade" }` shows only on products with
+`metadata.handmade = true`. `[]` keeps only the availability row.
 
 ### Specifications ("Details")
 

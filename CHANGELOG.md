@@ -3,6 +3,25 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.16.0] — 2026-11-23
+
+Option chips like a fashion store, and product notes per product.
+
+### Changed
+- Product page options: one line above the chips with the option name in bold and the chosen value after it
+  ("**Size** 18×18×7cm", follows the selection); chips are white pills (48px) with a thin grey line, the chosen one
+  gets a 2px ink line (no filled background, nothing moves); 8px between the line and the chips, 20px between groups.
+- A colour / pattern / finish option whose every value has a variant photo is drawn as round photo swatches (48px,
+  chosen = ink ring outside); the chosen value is read from the line above.
+
+### Added
+- `theme.config.ts` `product.notes[].metadata`: a row shows only on products whose metadata key is `true` / `"true"`
+  (e.g. `metadata: "handmade"`).
+
+### Removed
+- Unused dictionary keys `product.handmade`, `product.yes`, `product.faq.foodSafe*`, `origin*`, `unique*` (the
+  "handmade" wording was never shown and is not true for every shop).
+
 ## [0.15.0] — 2026-11-21
 
 Smart search waits longer when there is nothing else to show.

@@ -1,7 +1,7 @@
 import { Fragment } from "react"
 
 import { tx } from "@lib/i18n/localized"
-import { noteOf, type ProductNote } from "@lib/notes"
+import { noteApplies, noteOf, type ProductNote } from "@lib/notes"
 import { marketPath } from "@lib/util/market"
 import Link from "@modules/common/components/app-link"
 import { Icon, type IconData } from "@modules/ds/icons"
@@ -46,11 +46,13 @@ export function noteText(text: string, countryCode: string): React.ReactNode {
 }
 
 /** The theme's product.notes as rows (lib/notes.ts), rendered on the server; BuyBox / QuoteCta put them under the button */
-export default function ProductNotes({ notes, countryCode, lang }: { notes: ProductNote[]; countryCode: string; lang: string }) {
+export default function ProductNotes({ notes, countryCode, lang, metadata }: { notes: ProductNote[]; countryCode: string; lang: string; /** The product's metadata: notes with a `metadata` key need that flag */ metadata?: Record<string, unknown> | null }) {
   return (
     <>
       {notes.map((n, i) => {
-        const { icon, text } = noteOf(n)
+        const note = noteOf(n)
+        if (!noteApplies(note, metadata)) return null
+        const { icon, text } = note
         const s = tx(text, lang)
         return s ? (
           <NoteRow key={i} icon={NOTE_ICON_DATA[icon] ?? NOTE_ICON_DATA.check}>

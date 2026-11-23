@@ -307,7 +307,9 @@ const config = {
    * Product page: short promises under the add-to-cart button (shipping, returns, custom work), one line icon each
    * (src/lib/notes.ts lists the icons: check, truck, package, hand, ruler, undo, shield, leaf, trees, gift, clock,
    * sparkles, badge, hammer). A plain text gets the check icon. `[label](href)` in a text becomes a link (a
-   * market-relative path gets the market prefix). [] hides the list; the availability row stays.
+   * market-relative path gets the market prefix). `metadata: "key"` shows a row only on products whose metadata key
+   * is true (e.g. `{ icon: "hand", text: { en: "Handmade", id: "Buatan tangan" }, metadata: "handmade" }`). [] hides
+   * the list; the availability row stays.
    */
   /**
    * Breadcrumbs, for every page that has one (listings, product, blog, information, makers, tracking). `visible`: the

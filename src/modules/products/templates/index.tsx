@@ -49,6 +49,21 @@ const toBuyBoxVariant = (v: HttpTypes.StoreProductVariant): BuyBoxVariant => {
   }
 }
 
+/** Colour / pattern options whose every value has a variant photo: value -> that photo, drawn as round swatches */
+const SWATCH_OPTION = /^(colou?r|warna|motif|pattern|corak|finish|finishing)$/i
+const swatchImages = (product: HttpTypes.StoreProduct, o: { id: string; title: string; values: string[] }): Record<string, string> | undefined => {
+  const source = product.options?.find((x) => x.id === o.id)
+  if (!SWATCH_OPTION.test(o.title) && !SWATCH_OPTION.test(source?.title ?? "")) return undefined
+  const out: Record<string, string> = {}
+  for (const value of o.values) {
+    const v = product.variants?.find((x) => x.options?.some((y) => y.option_id === o.id && y.value === value) && x.images?.length)
+    const url = v?.images?.[0]?.url
+    if (!url) return undefined
+    out[value] = url
+  }
+  return out
+}
+
 /**
  * Product page: gallery (with the wishlist heart and the share button over the photo) | sticky info column (maker,
  * title, rating, buy box, the icon rows "shipping & policies", accordions), 50:50 from lg; then the reviews block
@@ -70,7 +85,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
   const makerLocation = typeof maker?.metadata?.location === "string" ? (maker.metadata.location as string) : null
   const location = makerLocation ?? config.brand.location
   const variants = (product.variants ?? []).map(toBuyBoxVariant)
-  const options = (product.variants?.length ?? 0) > 1 ? optionValues(product, t, lang) : []
+  const options = ((product.variants?.length ?? 0) > 1 ? optionValues(product, t, lang) : []).map((o) => ({ ...o, images: swatchImages(product, o) }))
 
   const [related, rating, reviewPage, origin, wish, reviewsOn] = await Promise.all([
     listProducts({
@@ -115,7 +130,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
           {estimateLine}
         </NoteRow>
       )}
-      <ProductNotes notes={config.product.notes} countryCode={countryCode} lang={lang} />
+      <ProductNotes notes={config.product.notes} countryCode={countryCode} lang={lang} metadata={product.metadata} />
     </>
   )
 

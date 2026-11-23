@@ -182,21 +182,11 @@ const id = {
     category: "Kategori",
     weight: "Berat",
     sku: "SKU",
-    handmade: "Buatan tangan",
-    yes: "Ya",
     faqTitle: "Pertanyaan umum",
     /** The product page as Markdown (/products/{handle}.md, Accept: text/markdown) */
     markdown: { variants: "Varian", options: "Opsi", price: "Harga", availability: "Ketersediaan", variantId: "ID varian", url: "URL", links: "Tautan", page: "Halaman produk" },
     faq: {
-      foodSafeQ: "Apakah aman untuk makanan?",
-      foodSafeA:
-        "Ya. Permukaannya diselesaikan dengan minyak food-grade, jadi aman bersentuhan langsung dengan makanan.",
       careQ: "Bagaimana cara merawatnya?",
-      originQ: "Di mana produk ini dibuat?",
-      originA: "Dibuat tangan oleh perajin kayu di {origin}.",
-      uniqueQ: "Apakah setiap produk sama persis?",
-      uniqueA:
-        "Tidak. Karena dibuat tangan dari kayu alami, pola serat dan warnanya sedikit berbeda di tiap produk.",
       sizesQ: "Ukuran apa saja yang tersedia?",
     },
     shippingLink: "Info pengiriman",
@@ -1058,21 +1048,11 @@ const en: Dictionary = {
     category: "Category",
     weight: "Weight",
     sku: "SKU",
-    handmade: "Handmade",
-    yes: "Yes",
     faqTitle: "FAQ",
     /** The product page as Markdown (/products/{handle}.md, Accept: text/markdown) */
     markdown: { variants: "Variants", options: "Options", price: "Price", availability: "Availability", variantId: "Variant ID", url: "URL", links: "Links", page: "Product page" },
     faq: {
-      foodSafeQ: "Is it food safe?",
-      foodSafeA:
-        "Yes. The surface is finished with food-grade oil, so it is safe in direct contact with food.",
       careQ: "How do I care for it?",
-      originQ: "Where is it made?",
-      originA: "Handmade by woodworkers in {origin}.",
-      uniqueQ: "Is every piece identical?",
-      uniqueA:
-        "No. Each piece is handmade from natural wood, so the grain and color vary slightly from one to the next.",
       sizesQ: "What sizes are available?",
     },
     shippingLink: "Shipping info",

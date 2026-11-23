@@ -2,6 +2,7 @@
 
 import { buttonVariants, cn } from "@heroui/styles"
 import { Check, Minus, Plus } from "lucide-react"
+import { getImageProps } from "next/image"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 
 import { addToCart } from "@lib/data/cart"
@@ -47,8 +48,8 @@ type Props = {
   title: string
   countryCode: string
   currency: string
-  /** Options with more than one value; empty for single-variant products */
-  options: { id: string; title: string; values: string[] }[]
+  /** Options with more than one value; empty for single-variant products. `images` (value -> photo URL): drawn as round photo swatches instead of chips */
+  options: { id: string; title: string; values: string[]; images?: Record<string, string> }[]
   variants: BuyBoxVariant[]
   defaultVariantId?: string
   actionUrl: string
@@ -164,7 +165,10 @@ export default function BuyBox({ productId, title, countryCode, currency, option
     ro.observe(button)
     return () => ro.disconnect()
   }, [price, labelText, buttonLabel])
-  const chip = "glass flex h-11 min-w-11 cursor-pointer select-none items-center justify-center rounded-button px-4 text-sm peer-checked:bg-foreground peer-checked:text-background peer-checked:shadow-none peer-checked:hover:bg-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2"
+  // Option chips (pill, white, thin grey line; chosen = a 2px ink line drawn as border + inset shadow, so nothing moves)
+  // and photo swatches (round, chosen = an ink ring outside)
+  const chip = "flex h-12 min-w-12 cursor-pointer select-none items-center justify-center rounded-full border border-border bg-background px-5 text-sm text-foreground transition-colors hover:border-[color-mix(in_oklab,var(--border),var(--foreground)_30%)] peer-checked:border-foreground peer-checked:shadow-[inset_0_0_0_1px_var(--foreground)] peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2"
+  const swatch = "block size-12 cursor-pointer overflow-hidden rounded-full border border-border bg-default ring-offset-2 ring-offset-background transition-shadow hover:ring-1 hover:ring-[color-mix(in_oklab,var(--border),var(--foreground)_30%)] peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-focus"
 
   return (
     <>
@@ -180,28 +184,42 @@ export default function BuyBox({ productId, title, countryCode, currency, option
         <input type="hidden" name="product_id" value={productId} />
         {!options.length && variant && <input type="hidden" name="variant_id" value={variant.id} />}
 
-        {options.map((o) => (
-          <fieldset key={o.id} className="flex flex-col gap-stack-sm">
-            {/* The chips carry the value as text, so the legend is the option's name alone. Swatches without text (a colour or an image) would need it after the name instead: "Colour: Natural". */}
-            <legend className="text-sm font-medium">{o.title}</legend>
-            <div className="flex flex-wrap gap-stack-sm">
-              {o.values.map((value) => {
-                // Only single-option products can tell a value is sold out on its own
-                const v = options.length === 1 ? variants.find((x) => x.options[o.id] === value) : undefined
-                const out = !!v && !v.inStock
-                return (
-                  <label key={value} className="relative">
-                    <input type="radio" name={`options[${o.id}]`} value={value} checked={selected[o.id] === value} onChange={() => select(o.id, value)} className="peer sr-only" />
-                    <span className={cn(chip, out && "border-dashed text-muted")}>
-                      {value}
-                      {out && <span className="ml-1.5 text-xs">· {t.soldOut.toLowerCase()}</span>}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-        ))}
+        {options.length > 0 && (
+          <div className="flex flex-col gap-5">
+            {options.map((o) => (
+              <fieldset key={o.id}>
+                {/* "Size 15×15×8cm": the name in ink weight, the chosen value after it (follows the selection; swatches have no text of their own). Floated so it is a normal box above the chips. */}
+                <legend className="float-left mb-stack-sm w-full text-sm text-foreground">
+                  <span className="font-semibold">{o.title}</span> <span data-testid="option-value">{selected[o.id] ?? ""}</span>
+                </legend>
+                <div className="clear-left flex flex-wrap gap-stack-sm">
+                  {o.values.map((value) => {
+                    // Only single-option products can tell a value is sold out on its own
+                    const v = options.length === 1 ? variants.find((x) => x.options[o.id] === value) : undefined
+                    const out = !!v && !v.inStock
+                    const img = o.images?.[value]
+                    return (
+                      <label key={value} className="relative">
+                        <input type="radio" name={`options[${o.id}]`} value={value} checked={selected[o.id] === value} onChange={() => select(o.id, value)} aria-label={img ? (out ? `${value} · ${t.soldOut.toLowerCase()}` : value) : undefined} className="peer sr-only" />
+                        {img ? (
+                          <span className={cn(swatch, out && "opacity-50")} title={value}>
+                            {/* eslint-disable-next-line @next/next/no-img-element -- getImageProps: a 48px optimised copy, no client Image component */}
+                            <img {...getImageProps({ src: img, alt: "", width: 48, height: 48, sizes: "48px", loading: "lazy" }).props} alt="" className="size-full object-cover" />
+                          </span>
+                        ) : (
+                          <span className={cn(chip, out && "border-dashed text-muted")}>
+                            {value}
+                            {out && <span className="ml-1.5 text-xs">· {t.soldOut.toLowerCase()}</span>}
+                          </span>
+                        )}
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        )}
 
         <div className="flex gap-stack-sm">
           <div className="glass flex h-12 shrink-0 items-center rounded-button hover:bg-(--k-glass-bg)">
