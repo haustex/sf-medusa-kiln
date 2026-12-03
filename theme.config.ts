@@ -207,7 +207,7 @@ const config = {
    * - `muted`: secondary text, a darkened taupe (5.5:1 on white, 5.1:1 on soft, 4.6:1 on softHover).
    * - `soft`: quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover, skeletons); `softHover`
    *   is the same surface under the pointer.
-   * - `border`: hairlines, dividers and the line of a chip; decorative, never the only edge of an input.
+   * - `border`: hairlines, dividers, the line of a chip, of the filter's checkboxes and price fields (1.4:1 on white).
    * - `control`: borders that must be seen: inputs, selects, checkboxes (3.6:1 on white, 3.3:1 on soft).
    * - `decor`: decoration only (rules, large secondary icons). 2.7:1 on white: never text.
    */
