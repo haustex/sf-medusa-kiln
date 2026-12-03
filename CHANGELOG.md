@@ -21,6 +21,8 @@ follow [Semantic Versioning](https://semver.org).
 - `valueProps.tone`: `"soft"` (default: soft surface, ink text, decor icons) or `"ink"` (the band as before).
 
 ### Fixed
+- The "Kiln" link in the footer credit is underlined (ink next to muted text is no longer 3:1 apart; axe
+  `link-in-text-block`).
 - Tables in articles and information pages scroll sideways on phones but could not be focused: the `.blog-table`
   wrapper is now a focusable region with a label (`blog.tableLabel`); axe `scrollable-region-focusable`.
 
