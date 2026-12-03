@@ -141,10 +141,11 @@ Permanent redirects (308) for addresses from before this theme. Patterns are mat
 market prefix and answered in the same market (`/us/produk/x` → `/us/products/x`); `:name` matches one segment,
 `:name*` everything that follows; the query string is kept. Handled in `src/proxy.ts`, so no page is rendered.
 
-## colors, cardIconColor, radius, frost, buttons
+## colors, valueProps, cardIconColor, radius, frost, buttons
 
 ```ts
-colors: { background: "#ffffff", ink: "#0c0c0c", inkHover: "#2b2b2b", muted: "#6b6b6b", border: "#e5e5e5", control: "#8a8a8a", soft: "#f5f5f5", softHover: "#ebebeb" },
+colors: { background: "#ffffff", ink: "#3a3732", inkHover: "#4a4640", muted: "#766759", border: "#e6d8c8", control: "#968574", soft: "#faf6ec", softHover: "#f3ecdd", decor: "#a89a8c" },
+valueProps: { tone: "soft" },
 cardIconColor: "light",
 radius: { control: "0.5rem", media: "0.75rem", sheet: "1rem" },
 frost: { alpha: 0.8, blur: "14px" },
@@ -154,10 +155,17 @@ buttons: { style: "glass", radius: "9999px" },
 The values become CSS variables on `<html>` (`src/app/[countryCode]/layout.tsx`) and `src/styles/theme.css` maps
 them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles:
 
-- `ink` text and primary buttons; `inkHover` their hover. `muted` secondary text. `border` decorative hairlines.
-  `control` the border of inputs, selects and checkboxes (keep it at 3:1 against the background). `soft` /
-  `softHover` chips, secondary buttons, photo placeholders.
-- Keep text contrast at 4.5:1 or better: the defaults are 19.6:1 (ink), 5.3:1 (muted), 3.5:1 (control).
+- `ink` text, primary buttons and icons; `inkHover` a primary button's hover. `muted` secondary text. `border`
+  hairlines, dividers and the line of a chip. `control` the border of inputs, selects and checkboxes (keep it at
+  3:1 against the background). `soft` / `softHover` quiet surfaces: category tiles, value props, panels, chip
+  hover, secondary buttons, photo placeholders. `decor` decoration only (rules, large secondary icons; Tailwind
+  `text-decor`, `border-decor`): it is too light for text.
+- The default palette is "Ivory Taupe" (white page, warm ink, ivory surfaces, sand lines). Keep text contrast at
+  4.5:1 or better on both the background and `soft`: the defaults are 11.9:1 / 11.0:1 (ink), 5.5:1 / 5.1:1
+  (muted), 3.6:1 / 3.3:1 (control). The neutral palette before 0.17.0 was ink `#0c0c0c`, inkHover `#2b2b2b`,
+  muted `#6b6b6b`, border `#e5e5e5`, control `#8a8a8a`, soft `#f5f5f5`, softHover `#ebebeb`.
+- `valueProps.tone`: the value props band on the home page is a `soft` surface with ink text and `decor` icons
+  (`"soft"`) or an ink band with white text (`"ink"`, the look before 0.17.0).
 - `cardIconColor`: the heart and "+" over a card photo are white with a soft dark shadow (`"light"`) or ink with
   a light one (`"dark"`), whichever reads on your photos.
 - `radius.control` buttons, inputs, chips; `radius.media` photos, cards, tiles, hero; `radius.sheet` bottom sheets

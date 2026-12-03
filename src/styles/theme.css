@@ -1,11 +1,12 @@
 /*
  * HeroUI v3 theme for Kiln (light mode). The colour values are set on <html> from theme.config.ts (--k-*); this
  * file maps them onto HeroUI's variables.
- *   Ink     text and primary buttons (#0C0C0C on white: 19.6:1)
- *   Muted   secondary text (#6B6B6B: 5.3:1 on white)
- *   Border  decorative hairlines only (never the border of a control)
+ *   Ink     text, primary buttons, icons (#3A3732 on white: 11.9:1)
+ *   Muted   secondary text (#766759: 5.5:1 on white, 5.1:1 on Soft)
+ *   Border  decorative hairlines, dividers, the line of a chip (never the only edge of an input)
  *   Control borders that must be seen: inputs, selects, checkboxes (3:1+)
- *   Soft    secondary background: chips, secondary buttons, photo placeholders
+ *   Soft    quiet surfaces: tiles, panels, chip hover, secondary buttons, photo placeholders
+ *   Decor   decoration only: rules, large secondary icons (2.7:1 on white, never text)
  * Blur only on floating surfaces (see the frost utility in globals.css). Status colours for form errors and
  * system states only, never decoration. Started from the HeroUI "Uber" preset (structure, radius md 0.5rem).
  */
@@ -13,13 +14,14 @@
 [data-theme="light"] {
   color-scheme: light;
   --k-white: #ffffff;
-  --k-ink: #0c0c0c;
-  --k-muted: #6b6b6b;
-  --k-border: #e5e5e5;
-  --k-control: #8a8a8a;
-  --k-soft: #f5f5f5;
-  --k-soft-hover: #ebebeb; /* Soft pressed/hover: Ink on it 16.4:1 (no Muted text on it) */
-  --k-ink-hover: #2b2b2b; /* Ink hover: white on it 14.2:1 */
+  --k-ink: #3a3732;
+  --k-muted: #766759;
+  --k-border: #e6d8c8;
+  --k-control: #968574;
+  --k-soft: #faf6ec;
+  --k-soft-hover: #f3ecdd; /* Soft pressed/hover: Ink on it 10.1:1, Muted 4.6:1 */
+  --k-ink-hover: #4a4640; /* Ink hover: white on it 9.4:1 */
+  --k-decor: #a89a8c;
 
   --background: var(--k-white);
   --border: var(--k-border);
@@ -104,7 +106,7 @@
   --bg-highlight: var(--surface-secondary);
   --bg-highlight-hover: var(--default);
   --bg-disabled: var(--default);
-  --bg-overlay: rgb(12 12 12 / 0.4);
+  --bg-overlay: color-mix(in srgb, var(--k-ink) 40%, transparent);
   /* Starter inputs/selects/checkboxes use these: Control (3:1), not the decorative Border */
   --border-base: var(--k-control);
   --border-strong: var(--k-control);
@@ -116,8 +118,8 @@
   --button-neutral: var(--surface);
   --button-neutral-hover: var(--default);
   --borders-base: 0 0 0 1px var(--k-control);
-  --borders-interactive-with-active: 0 0 0 1px var(--foreground), 0 0 0 3px rgb(12 12 12 / 0.12);
-  --borders-interactive-with-focus: 0 0 0 1px var(--foreground), 0 0 0 3px rgb(12 12 12 / 0.12);
-  --borders-focus: 0 0 0 1px var(--foreground), 0 0 0 3px rgb(12 12 12 / 0.2);
+  --borders-interactive-with-active: 0 0 0 1px var(--foreground), 0 0 0 3px color-mix(in srgb, var(--k-ink) 12%, transparent);
+  --borders-interactive-with-focus: 0 0 0 1px var(--foreground), 0 0 0 3px color-mix(in srgb, var(--k-ink) 12%, transparent);
+  --borders-focus: 0 0 0 1px var(--foreground), 0 0 0 3px color-mix(in srgb, var(--k-ink) 20%, transparent);
   --borders-error: 0 0 0 1px var(--danger), 0 0 0 3px oklch(from var(--danger) l c h / 0.2);
 }

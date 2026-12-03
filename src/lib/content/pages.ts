@@ -6,6 +6,8 @@ import { marked } from "marked"
 import config from "@theme"
 import { getMarket, marketPath } from "@lib/util/market"
 import { rateCardHtml } from "@lib/data/shipping-rates"
+import { getDictionary } from "@lib/i18n/dictionaries"
+import { focusableTables } from "@lib/util/scroll-tables"
 
 /**
  * Information pages (shipping, returns, contact, privacy, terms, about …) are markdown files in
@@ -113,11 +115,12 @@ export async function getPage(countryCode: string, slug: string): Promise<Conten
   const { lang, source } = found
   const { data, body } = frontMatter(source)
   const values = { ...placeholders(countryCode, lang), rates: body.includes("{{rates}}") ? await rateCardHtml(countryCode) : "" }
-  const html = (await marked.parse(fill(body, values), { gfm: true, async: true }))
-    // market prefix on internal links; tables in the blog's scrolling wrapper (styles/blog.css)
+  const parsed = (await marked.parse(fill(body, values), { gfm: true, async: true }))
+    // market prefix on internal links; tables in the blog's scrolling wrapper (styles/blog.css), reachable by keyboard
     .replace(/href="\/(?!\/)/g, `href="${marketPath(countryCode, "/")}`)
     .replace(/<table>/g, '<div class="blog-table"><table>')
     .replace(/<\/table>/g, "</table></div>")
+  const html = focusableTables(parsed, getDictionary(countryCode).blog.tableLabel)
   const title = fill(data.title ?? slug, values)
   const src = (data.image ?? "").trim()
   const image = /^(\/|https:\/\/)/.test(src) ? { src, alt: fill(data.image_alt ?? "", values) || title } : null

@@ -1,6 +1,7 @@
 import type { BlogBlock } from "@lib/data/blog"
 import { cleanSlug } from "@lib/util/image-name"
 import { imageRef, imageSrcSet, imageUrl } from "@lib/util/image-url"
+import { focusableTables } from "@lib/util/scroll-tables"
 import { getImageProps } from "next/image"
 import type { ProductCardData } from "@modules/ds"
 
@@ -63,14 +64,14 @@ export default function PostBody({
   raw?: boolean
   /** Product cards by product id, for the market of the page; a product that is missing there is skipped */
   products: Record<string, ProductCardData>
-  labels: { viewProduct: string; playVideo: string; videoTitle: string }
+  labels: { viewProduct: string; playVideo: string; videoTitle: string; table: string }
 }) {
   return (
     <div className="blog-prose">
       {blocks.map((b, i) => {
         switch (b.type) {
           case "html":
-            return <div key={i} className="blog-html" dangerouslySetInnerHTML={{ __html: b.html }} />
+            return <div key={i} className="blog-html" dangerouslySetInnerHTML={{ __html: focusableTables(b.html, labels.table) }} />
           case "image":
             return <Photo key={i} block={b} slug={slug} raw={raw} />
           case "product":

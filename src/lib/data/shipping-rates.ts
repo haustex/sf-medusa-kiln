@@ -84,9 +84,9 @@ export async function rateCardHtml(countryCode: string): Promise<string> {
       const rows = s.zones
         .map((z) => `<tr><td>${esc(z.name)}</td><td>${esc(perKg(z))}</td><td>${esc(z.destinations.map((d) => place(s, d)).join(", "))}</td></tr>`)
         .join("")
-      return `<h3>${esc(s.name)}</h3>${meta ? `<p>${esc(meta)}</p>` : ""}<div class="blog-table"><table><thead><tr><th>${esc(t.zone)}</th><th>${esc(
+      return `<h3>${esc(s.name)}</h3>${meta ? `<p>${esc(meta)}</p>` : ""}<table><thead><tr><th>${esc(t.zone)}</th><th>${esc(
         t.perKg
-      )}</th><th>${esc(t.destinations)}</th></tr></thead><tbody>${rows}</tbody></table></div>${s.notice ? `<p><em>${esc(s.notice)}</em></p>` : ""}`
+      )}</th><th>${esc(t.destinations)}</th></tr></thead><tbody>${rows}</tbody></table>${s.notice ? `<p><em>${esc(s.notice)}</em></p>` : ""}`
     })
     .join("\n")
     .concat(

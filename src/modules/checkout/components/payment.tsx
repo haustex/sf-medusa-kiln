@@ -1,5 +1,6 @@
 "use client"
 
+import config from "@theme"
 import { HttpTypes } from "@medusajs/types"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import { loadStripe, type Stripe, type StripeElementsOptions, type StripeError } from "@stripe/stripe-js"
@@ -88,7 +89,7 @@ export default function Payment({ cart, providers, stripeKey, error, locale, lab
 
   const stripeOptions: StripeElementsOptions | null =
     active && isStripeLike(active.provider_id) && typeof active.data?.client_secret === "string"
-      ? { clientSecret: active.data.client_secret, appearance: { theme: "stripe", variables: { colorPrimary: "#0c0c0c", colorText: "#0c0c0c", borderRadius: "8px", fontFamily: "system-ui, sans-serif" } } }
+      ? { clientSecret: active.data.client_secret, appearance: { theme: "stripe", variables: { colorPrimary: config.colors.ink, colorText: config.colors.ink, borderRadius: "8px", fontFamily: "system-ui, sans-serif" } } }
       : null
 
   const body = (

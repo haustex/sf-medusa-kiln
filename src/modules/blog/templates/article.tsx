@@ -70,7 +70,7 @@ export default async function ArticleTemplate({
   const linked = post.product_ids.map((id) => cards[id]).filter(Boolean)
   const shop = linked.length ? linked : await newestCards(countryCode)
   const { before, after } = splitForShop(post.blocks)
-  const bodyLabels = { viewProduct: t.blog.viewProduct, playVideo: t.blog.playVideo, videoTitle: t.blog.videoTitle }
+  const bodyLabels = { viewProduct: t.blog.viewProduct, playVideo: t.blog.playVideo, videoTitle: t.blog.videoTitle, table: t.blog.tableLabel }
   const categoryHref = post.category ? href(categoryPath(post.category.slug)) : null
   // "Diperbarui …" only when the text changed on a later day than it was published
   const updated = formatPostDate(post.updated_at || post.published_at, lang, "long")

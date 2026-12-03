@@ -201,17 +201,30 @@ const config = {
    */
   images: { route: false as boolean, segments: { product: "products", blog: "blog" } },
 
-  /** Colours: white page, ink text, neutral greys. Contrast on white: ink 19.6:1, muted 5.3:1, control 3.5:1. */
+  /**
+   * Colours ("Ivory Taupe"): white page, warm ink, ivory surfaces, sand lines.
+   * - `ink`: text, primary buttons, icons (11.9:1 on white, 11.0:1 on soft). `inkHover`: a primary button under the pointer.
+   * - `muted`: secondary text, a darkened taupe (5.5:1 on white, 5.1:1 on soft, 4.6:1 on softHover).
+   * - `soft`: quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover, skeletons); `softHover`
+   *   is the same surface under the pointer.
+   * - `border`: hairlines, dividers and the line of a chip; decorative, never the only edge of an input.
+   * - `control`: borders that must be seen: inputs, selects, checkboxes (3.6:1 on white, 3.3:1 on soft).
+   * - `decor`: decoration only (rules, large secondary icons). 2.7:1 on white: never text.
+   */
   colors: {
     background: "#ffffff",
-    ink: "#0c0c0c",
-    inkHover: "#2b2b2b",
-    muted: "#6b6b6b",
-    border: "#e5e5e5",
-    control: "#8a8a8a",
-    soft: "#f5f5f5",
-    softHover: "#ebebeb",
+    ink: "#3a3732",
+    inkHover: "#4a4640",
+    muted: "#766759",
+    border: "#e6d8c8",
+    control: "#968574",
+    soft: "#faf6ec",
+    softHover: "#f3ecdd",
+    decor: "#a89a8c",
   },
+
+  /** Value props band on the home page: "soft" = a `soft` surface with ink text and `decor` icons, "ink" = an ink band with white text */
+  valueProps: { tone: "soft" as "soft" | "ink" },
 
   /** Heart and "+" over a card photo: "light" = white icons with a soft dark shadow, "dark" = ink icons with a light one */
   cardIconColor: "light" as "light" | "dark",

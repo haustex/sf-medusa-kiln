@@ -3,9 +3,28 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.17.0] — 2026-12-03
+
+"Ivory Taupe": a warm palette on the same white page, and tables that the keyboard can reach.
+
+### Changed
+- Default colours: ink `#3a3732` (was `#0c0c0c`), inkHover `#4a4640`, muted `#766759`, border `#e6d8c8` (sand),
+  control `#968574`, soft `#faf6ec` (ivory), softHover `#f3ecdd`; the page stays white. Contrast on white / on soft:
+  ink 11.9 / 11.0, muted 5.5 / 5.1, control 3.6 / 3.3. A shop with its own `colors` keeps them, but must add
+  `colors.decor` and `valueProps` (see Added).
+- The line of glass buttons and chips is `border` (was 14% ink); overlays and focus halos are mixed from `ink`
+  (were fixed near-black); the Stripe payment form takes `ink`.
+- The shipping rate card's tables were wrapped twice in `.blog-table`.
 
 ### Added
+- `colors.decor` (`--k-decor`, Tailwind `text-decor` / `border-decor`): decoration only, never text.
+- `valueProps.tone`: `"soft"` (default: soft surface, ink text, decor icons) or `"ink"` (the band as before).
+
+### Fixed
+- Tables in articles and information pages scroll sideways on phones but could not be focused: the `.blog-table`
+  wrapper is now a focusable region with a label (`blog.tableLabel`); axe `scrollable-region-focusable`.
+
+### Added (tooling)
 - `scripts/e2e/check-a11y.mjs` (`pnpm check:a11y <base>`): Playwright opens home, a category, a product, the info
   pages, the blog and an article in every market at 390px and 1280px and runs axe-core (WCAG 2.x A/AA rules, new dev
   dependency); any violation fails the run.

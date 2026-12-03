@@ -43,6 +43,7 @@ const themeVars = {
   "--k-control": config.colors.control,
   "--k-soft": config.colors.soft,
   "--k-soft-hover": config.colors.softHover,
+  "--k-decor": config.colors.decor,
   "--radius": config.radius.control,
   "--field-radius": config.radius.control,
   "--k-radius-media": config.radius.media,

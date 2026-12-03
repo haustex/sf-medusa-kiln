@@ -102,8 +102,8 @@ export default async function DesignPage(props: { params: Promise<{ countryCode:
       </section>
 
       <section className="flex flex-col gap-stack-md" aria-labelledby="d-band">
-        <h2 id="d-band" className="type-h2">Ink band</h2>
-        <p className="max-w-2xl text-sm text-muted">Full-bleed #0C0C0C band (value props on the home page): white titles and icons, body at 70% white (AA on ink).</p>
+        <h2 id="d-band" className="type-h2">Value props band</h2>
+        <p className="max-w-2xl text-sm text-muted">Full-bleed band (value props on the home page). valueProps.tone soft: soft surface, ink titles, muted body, decor icons. Tone ink: ink band, white titles and icons, body at 70% white.</p>
         <div className="-mx-container-x"><ValueProps t={getDictionary("us").home} /></div>
       </section>
 
