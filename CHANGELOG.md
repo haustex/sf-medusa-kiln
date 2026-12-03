@@ -3,6 +3,13 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+- `scripts/e2e/check-a11y.mjs` (`pnpm check:a11y <base>`): Playwright opens home, a category, a product, the info
+  pages, the blog and an article in every market at 390px and 1280px and runs axe-core (WCAG 2.x A/AA rules, new dev
+  dependency); any violation fails the run.
+
 ## [0.16.0] — 2026-11-23
 
 Option chips like a fashion store, and product notes per product.

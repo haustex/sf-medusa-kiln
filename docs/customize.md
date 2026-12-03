@@ -537,6 +537,10 @@ then names only those). Nothing is listed before `SITE_LIVE=true`.
   checkout (after adding that product), `/about`, `/contact`, `/link`, the blog and its first article in every
   market at every width and fails when the page is wider than the screen, printing the elements that stick out.
   Browser: `pnpm exec playwright install chromium` once, or `CHROME_PATH=/path/to/chrome`.
+- `pnpm check:a11y <base-url> [--prefixes ,us] [--paths /,/about] [--viewports phone,desktop] [--disable rule-id]`:
+  accessibility with axe-core (dev dependency). Playwright opens home, the first category, the first product,
+  `/about`, `/contact`, `/link`, the blog and its first article in every market at 390px and 1280px, runs the WCAG 2.x
+  A/AA rules and fails on any violation, printing the rule, its impact and the first elements. Same browser setup.
 
 ## Information pages (content/pages)
 
