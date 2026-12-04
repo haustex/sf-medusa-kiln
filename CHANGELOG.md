@@ -15,7 +15,7 @@ follow [Semantic Versioning](https://semver.org).
 - The line of glass buttons and chips is `border` (was 14% ink); overlays and focus halos are mixed from `ink`
   (were fixed near-black); the Stripe payment form takes `ink`.
 - Placeholders of every field are `muted` (were the text colour at 50%: search, price filter). The lines of checkboxes
-  and the price fields are `border`; ticked and focused they are ink (focus ring unchanged, ink).
+  and the price fields are `control`; ticked and focused they are ink (focus ring unchanged, ink).
 - The shipping rate card's tables were wrapped twice in `.blog-table`.
 
 ### Added

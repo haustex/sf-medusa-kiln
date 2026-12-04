@@ -71,7 +71,7 @@ export default function FilterForm({
         {/* "Rp | Min": the currency is its own adornment in the field's flow (never under the placeholder), the field takes the rest */}
         <div className="grid grid-cols-2 gap-stack-sm">
           {(["min", "max"] as const).map((k) => (
-            <label key={k} className="flex h-11 items-center rounded-control border border-border bg-background focus-within:border-foreground focus-within:ring-2 focus-within:ring-focus">
+            <label key={k} className="flex h-11 items-center rounded-control border border-control bg-background focus-within:border-foreground focus-within:ring-2 focus-within:ring-focus">
               <span className="sr-only">{k === "min" ? t.priceMin : t.priceMax}</span>
               <span aria-hidden="true" className="shrink-0 pl-3 pr-2 text-sm text-muted">
                 {currencySymbol}

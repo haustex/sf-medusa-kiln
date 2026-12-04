@@ -3,7 +3,7 @@
  * file maps them onto HeroUI's variables.
  *   Ink     text, primary buttons, icons (#3A3732 on white: 11.9:1)
  *   Muted   secondary text (#766759: 5.5:1 on white, 5.1:1 on Soft)
- *   Border  decorative hairlines, dividers, the line of a chip, the filter's checkboxes and price fields
+ *   Border  decorative hairlines, dividers, the line of a chip (never the only edge of an input)
  *   Control borders that must be seen: inputs, selects, checkboxes (3:1+)
  *   Soft    quiet surfaces: tiles, panels, chip hover, secondary buttons, photo placeholders
  *   Decor   decoration only: rules, large secondary icons (2.7:1 on white, never text)

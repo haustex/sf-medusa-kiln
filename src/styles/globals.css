@@ -382,7 +382,7 @@ html[data-buttons="solid"] {
 }
 
 /*
- * Listing filters. k-check: a native checkbox, sand line, ink when ticked or focused (no JS, works
+ * Listing filters. k-check: a native checkbox, Control line, ink when ticked or focused (no JS, works
  * inside a plain GET form). k-chip: the active-filter / category / page chips (links). k-select: the native sort <select> dressed as a secondary button.
  */
 @utility k-check {
@@ -391,7 +391,7 @@ html[data-buttons="solid"] {
   height: 1.25rem;
   flex: none;
   border-radius: 4px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--k-control);
   background-color: var(--background);
   background-position: center;
   background-repeat: no-repeat;
