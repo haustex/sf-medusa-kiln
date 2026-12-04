@@ -16,8 +16,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: `404 | ${config.brand.name}`,
-  // public/site.webmanifest (icons: public/android-chrome-192x192.png, -512x512.png)
-  manifest: "/site.webmanifest",
+  // src/app/manifest.ts and the icons of theme.config.ts brand.icons
+  manifest: "/manifest.webmanifest",
+  icons: { icon: config.brand.icons.favicon, apple: [{ url: config.brand.icons.apple, sizes: "180x180" }] },
   description: "Halaman tidak ditemukan. Page not found.",
   robots: { index: false, follow: true },
 }

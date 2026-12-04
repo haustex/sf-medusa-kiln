@@ -36,7 +36,7 @@ export function organizationSchema(origin: string, countryCode: string) {
     name: ORG.name,
     ...(legal?.legalName ? { legalName: legal.legalName } : {}),
     url: origin,
-    logo: `${origin}/android-chrome-512x512.png`,
+    logo: `${origin}${config.brand.icons.logo}`,
     ...(ORG.email ? { email: ORG.email } : {}),
     ...(legal?.telephone ? { telephone: legal.telephone } : {}),
     description: tx(config.brand.tagline, getMarket(countryCode).dictionary),

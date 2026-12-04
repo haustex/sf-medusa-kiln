@@ -63,6 +63,31 @@ const config = {
     timeZone: "Asia/Jakarta",
     /** Logo: "text" renders the name in the site font with a small mark; "svg" uses `svgPath` (one path, fill currentColor) */
     logo: { type: "text" as "text" | "svg", svgPath: "", svgViewBox: "0 0 100 20" },
+    /**
+     * Favicons, app icons and the web manifest. The files live in /public; nothing in src/app is an icon.
+     * - `favicon`: one `<link rel="icon">` each, in this order. `media` limits one to a colour scheme, e.g.
+     *   "(prefers-color-scheme: dark)"; give every entry a `media` then, or the one without wins in both schemes.
+     *   Keep /favicon.ico at the root (browsers and crawlers ask for it unprompted) with a 48×48 image inside:
+     *   Google wants a favicon of 48px or a multiple of it at a stable address.
+     * - `apple`: `<link rel="apple-touch-icon">`, 180×180, no transparency.
+     * - `manifest`: the icons of /manifest.webmanifest (192 and 512; a "maskable" one keeps its drawing inside the
+     *   middle 80%), with `themeColor` and `backgroundColor` (the splash screen of an installed app).
+     * - `logo`: Organization.logo and the publisher logo of articles in JSON-LD; square, 112px or larger.
+     */
+    icons: {
+      favicon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon.png", type: "image/png", sizes: "192x192" },
+      ] as { url: string; type?: string; sizes?: string; media?: string }[],
+      apple: "/apple-icon.png",
+      manifest: [
+        { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      ] as { src: string; sizes: string; type: string; purpose: "any" | "maskable" | "monochrome" }[],
+      themeColor: "#ffffff",
+      backgroundColor: "#ffffff",
+      logo: "/android-chrome-512x512.png",
+    },
     /** Links in the header's category row, after the categories */
     navLinks: [
       { label: { en: "Makers", id: "Pembuat" } as Localized, href: "/makers" },

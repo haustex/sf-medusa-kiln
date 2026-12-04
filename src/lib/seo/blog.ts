@@ -1,3 +1,4 @@
+import config from "@theme"
 import type { BlogArticle, BlogCard } from "@lib/data/blog"
 import { brandShareImage, photoShareImage, type ShareImage } from "@lib/og/share"
 import { cleanSlug } from "@lib/util/image-name"
@@ -57,7 +58,7 @@ export function blogPosting(origin: string, countryCode: string, post: BlogArtic
         },
     publisher: {
       ...orgRef(origin),
-      logo: { "@type": "ImageObject", url: `${origin}/android-chrome-512x512.png` },
+      logo: { "@type": "ImageObject", url: `${origin}${config.brand.icons.logo}` },
     },
     inLanguage: getMarket(countryCode).locale,
     ...(post.category ? { articleSection: post.category.name } : {}),

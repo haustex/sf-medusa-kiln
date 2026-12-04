@@ -3,6 +3,24 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.19.0] — 2026-12-04
+
+Favicons, app icons and the web manifest are set in theme.config.ts.
+
+### Added
+- `brand.icons`: `favicon` (one `<link rel="icon">` per entry, optional `media` for a colour scheme), `apple`,
+  `manifest` (with `purpose`, so a maskable icon can be listed), `themeColor`, `backgroundColor` and `logo`
+  (Organization.logo and the publisher logo of articles).
+- `/manifest.webmanifest` (`src/app/manifest.ts`): name and description from `brand`, the rest from `brand.icons`.
+
+### Changed
+- The icon files moved from `src/app` to `/public` (`favicon.ico`, `icon.png`, `apple-icon.png`): same addresses for
+  `/favicon.ico`, new ones for the other two (`/icon.png`, `/apple-icon.png`, without Next's hash suffix).
+- A shop with its own theme.config.ts must add `brand.icons`.
+
+### Removed
+- `public/site.webmanifest` (its name and description were not those of the shop); `/manifest.webmanifest` replaces it.
+
 ## [0.18.0] — 2026-12-04
 
 Palette presets: the default is neutral black on white again; "Ivory Taupe" and "Sage Green" are one line away.

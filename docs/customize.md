@@ -677,9 +677,35 @@ large AVIF takes seconds. Off (the default), nothing links to the route and it a
 
 `/og/{market}/brand.png`, category and product share images are rendered by `src/app/og/[...path]/route.tsx`
 from the brand name and tagline (`src/lib/og/share.ts`). `/brand/wordmark.png` (the logo, black on transparent)
-and `/brand/logo.png` (1200×300 on white) are drawn from `brand.logo` for e-mails, invoices, payment plugins and
-Organization.logo. Favicons and the web manifest are the files in `src/app` (`icon.png`, `apple-icon.png`,
-`favicon.ico`) and `public/site.webmanifest`.
+and `/brand/logo.png` (1200×300 on white) are drawn from `brand.logo` for e-mails, invoices and payment plugins.
+Favicons, app icons and the web manifest come from `brand.icons` in theme.config.ts:
+
+```ts
+icons: {
+  favicon: [
+    { url: "/favicon.ico", sizes: "48x48" },
+    { url: "/icon.png", type: "image/png", sizes: "192x192" },
+  ],
+  apple: "/apple-icon.png",
+  manifest: [
+    { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+  ],
+  themeColor: "#ffffff",
+  backgroundColor: "#ffffff",
+  logo: "/android-chrome-512x512.png",
+},
+```
+
+- The files live in `/public`; replace them or point the entries at your own. `favicon` becomes one
+  `<link rel="icon">` per entry; an entry may carry `media` for a colour scheme
+  (`{ url: "/favicon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" }`). Give every entry
+  a `media` then: an entry without one applies in both schemes and browsers may prefer it.
+- Keep `/favicon.ico` at the root with a 48×48 image inside: browsers and crawlers ask for that address unprompted,
+  and Google shows a favicon only when it is 48px (or a multiple) at a stable, crawlable address.
+- `manifest`, `themeColor` and `backgroundColor` fill `/manifest.webmanifest` (`src/app/manifest.ts`; name and
+  description from `brand`). A `purpose: "maskable"` icon must keep its drawing inside the middle 80%.
+- `logo` is Organization.logo and the publisher logo of articles in JSON-LD.
 
 ### Kiln inside a monorepo
 
