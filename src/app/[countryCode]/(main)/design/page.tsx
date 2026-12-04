@@ -20,14 +20,15 @@ const SWATCHES: { name: string; token: Exclude<keyof typeof config.colors, "bran
   { name: "Background", token: "background", note: "page" },
   { name: "Ink", token: "ink", note: "text, primary buttons" },
   { name: "Ink hover", token: "inkHover", note: "primary hover" },
-  { name: "Muted", token: "muted", note: "secondary text, 6.0:1" },
+  { name: "Muted", token: "muted", note: "secondary text, 4.5:1+" },
   { name: "Border", token: "border", note: "hairlines only" },
   { name: "Control", token: "control", note: "input borders, 3:1+" },
   { name: "Soft", token: "soft", note: "chips, placeholders" },
   { name: "Soft hover", token: "softHover", note: "chip hover" },
   { name: "Decor", token: "decor", note: "rules only, never text" },
-  { name: "Link", token: "link", note: "links, eyebrows, 5.2:1" },
+  { name: "Link", token: "link", note: "text links, accent icons" },
   { name: "Link hover", token: "linkHover", note: "link hover" },
+  { name: "Eyebrow", token: "eyebrow", note: "small uppercase labels" },
   { name: "Deep", token: "deep", note: "dark banners, white text" },
 ]
 const TYPE = [
@@ -82,7 +83,7 @@ export default async function DesignPage(props: { params: Promise<{ countryCode:
             </li>
           ))}
         </ul>
-        <p className="max-w-2xl text-sm text-muted">Brand scale (colors.brand): 50/100 surfaces, 200/300 lines and decoration (never text), 600 control lines, 700/800 links, 900 dark surfaces.</p>
+        <p className="max-w-2xl text-sm text-muted">Brand scale (colors.brand): 50/100 surfaces, 200/300 lines and decoration (never text), 600 and darker carry text on white.</p>
         <ul className="grid grid-cols-5 gap-stack-sm sm:grid-cols-10">
           {Object.entries(config.colors.brand).map(([step, value]) => (
             <li key={step} className="flex flex-col gap-stack-xs">

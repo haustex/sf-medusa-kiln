@@ -144,12 +144,7 @@ market prefix and answered in the same market (`/us/produk/x` → `/us/products/
 ## colors, valueProps, cardIconColor, radius, frost, buttons
 
 ```ts
-colors: {
-  background: "#ffffff", ink: "#0a0a0a", inkHover: "#2a2a2a", muted: "#66635d",
-  border: "#d2eac9", control: "#52924f", soft: "#f4fbf2", softHover: "#e7f4e1", decor: "#a8cba0",
-  link: "#3f7a3d", linkHover: "#30612f", deep: "#214b21",
-  brand: { 50: "#f4fbf2", 100: "#e7f4e1", 200: "#d2eac9", 300: "#a8cba0", 400: "#86b97d", 500: "#6aa565", 600: "#52924f", 700: "#3f7a3d", 800: "#30612f", 900: "#214b21" },
-},
+colors: palettes.neutral,
 valueProps: { tone: "soft" },
 cardIconColor: "light",
 radius: { control: "0.5rem", media: "0.75rem", sheet: "1rem" },
@@ -160,21 +155,30 @@ buttons: { style: "glass", radius: "9999px" },
 The values become CSS variables on `<html>` (`src/app/[countryCode]/layout.tsx`) and `src/styles/theme.css` maps
 them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles:
 
-- `ink` text, primary buttons and icons; `inkHover` a primary button's hover. `muted` secondary text. `border`
-  hairlines, dividers and the line of a chip. `control` the border of inputs, selects and checkboxes (keep it at
-  3:1 against the background). `soft` / `softHover` quiet surfaces: category tiles, value props, panels, chip
-  hover, secondary buttons, photo placeholders, skeletons. `decor` decoration only (rules; Tailwind
-  `text-decor`, `border-decor`): it is too light for text. `link` / `linkHover` text links, eyebrow labels and
-  accent icons (`text-link`, `hover:text-link-hover`). `deep` dark banners and hero slides without a photo, with
-  white text (`bg-deep`), and badge text on `softHover` (`text-deep`).
+- `ink` text, primary buttons, icons and the focus ring; `inkHover` a primary button's hover. `muted` secondary
+  text. `border` hairlines, dividers and the line of a chip. `control` the border of inputs, selects and checkboxes
+  (keep it at 3:1 against the background). `soft` / `softHover` quiet surfaces: category tiles, value props, panels,
+  chip hover, secondary buttons, photo placeholders, skeletons. `decor` decoration only (rules; Tailwind
+  `text-decor`, `border-decor`): it is too light for text. `link` / `linkHover` text links and accent icons
+  (`text-link`, `hover:text-link-hover`). `eyebrow` small uppercase labels above a title and footer column titles
+  (`text-eyebrow`). `deep` dark banners and hero slides without a photo, with white text (`bg-deep`), and badge
+  text on `softHover` (`text-deep`).
 - `brand` is the 50–900 scale the roles are picked from (`--k-brand-50` … `--k-brand-900`, `bg-brand-100`, …):
-  50/100 surfaces, 200/300 lines and decoration (never text), 600 control lines, 700/800 links, 900 dark surfaces.
-- The default palette is "Sage Green" (white page, near-black ink, sage surfaces and lines, green accents). Keep
-  text contrast at 4.5:1 or better on both the background and `soft`: the defaults are 19.8:1 / 18.8:1 (ink),
-  6.0:1 / 5.7:1 (muted), 5.2:1 / 4.9:1 (link), 3.8:1 / 3.6:1 (control). Earlier palettes: "Ivory Taupe" (0.17.0)
-  ink `#3a3732`, inkHover `#4a4640`, muted `#766759`, border `#e6d8c8`, control `#968574`, soft `#faf6ec`,
-  softHover `#f3ecdd`, decor `#a89a8c`; neutral (before 0.17.0) ink `#0c0c0c`, inkHover `#2b2b2b`, muted `#6b6b6b`,
-  border `#e5e5e5`, control `#8a8a8a`, soft `#f5f5f5`, softHover `#ebebeb`.
+  50/100 surfaces, 200/300 lines and decoration (never text), 600 and darker carry text on white.
+- Presets live in `theme.palettes.ts`; `colors: palettes.<name>` picks one:
+
+  | Preset | Look | ink | muted | link / eyebrow | soft | border | control | deep |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `neutral` (default) | black on white, grey surfaces | `#0c0c0c` | `#696969` | ink / muted | `#f5f5f5` | `#e5e5e5` | `#8a8a8a` | ink |
+  | `ivoryTaupe` | warm ink, ivory surfaces, sand lines | `#3a3732` | `#766759` | ink / muted | `#faf6ec` | `#e6d8c8` | `#968574` | ink |
+  | `sageGreen` | near-black ink, sage surfaces, green accents | `#0a0a0a` | `#66635d` | `#3f7a3d` / `#3f7a3d` | `#f4fbf2` | `#d2eac9` | `#52924f` | `#214b21` |
+
+  Contrast on white / `soft` / `softHover`: neutral ink 19.6 / 17.9 / 16.4, muted 5.5 / 5.0 / 4.6; ivoryTaupe ink
+  11.9 / 11.0 / 10.1, muted 5.5 / 5.1 / 4.6; sageGreen ink 19.8 / 18.8 / 17.4, muted 6.0 / 5.7 / 5.3, link 5.2 /
+  4.9 / 4.5, white on deep 10.0.
+- Your own palette: copy a preset into theme.config.ts (`colors: { ...palettes.neutral, link: "#1d4ed8" }` or a full
+  object typed `Palette`). Keep text at 4.5:1 or better on the background, `soft` and `softHover`, `control` at 3:1,
+  and run `pnpm check:a11y` against a build: it reports every pair that falls short.
 - `valueProps.tone`: the value props band on the home page is a `soft` surface with ink text and `link` icons
   (`"soft"`) or an ink band with white text (`"ink"`, the look before 0.17.0).
 - `cardIconColor`: the heart and "+" over a card photo are white with a soft dark shadow (`"light"`) or ink with

@@ -24,8 +24,10 @@
   --color-control: var(--k-control);
   /* text-decor / border-decor: decoration only (rules), never text */
   --color-decor: var(--k-decor);
-  /* text-link (HeroUI --link) + hover:text-link-hover: text links, eyebrow labels, accent icons */
+  /* text-link (HeroUI --link) + hover:text-link-hover: text links, accent icons */
   --color-link-hover: var(--k-link-hover);
+  /* text-eyebrow: small uppercase labels above a title, footer column titles */
+  --color-eyebrow: var(--k-eyebrow);
   /* bg-deep: dark banners, hero slides without a photo (white text); text-deep: badge text on brand-100 */
   --color-deep: var(--k-deep);
   /* The brand scale behind the roles (theme.config.ts colors.brand) */
@@ -248,7 +250,7 @@
 }
 @utility type-eyebrow {
   font-size: var(--type-xs);
-  @apply leading-[1.25] font-medium uppercase tracking-[0.08em] text-link;
+  @apply leading-[1.25] font-medium uppercase tracking-[0.08em] text-eyebrow;
 }
 
 /*

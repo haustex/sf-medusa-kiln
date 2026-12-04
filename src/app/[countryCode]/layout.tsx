@@ -47,6 +47,7 @@ const themeVars = {
   "--k-link": config.colors.link,
   "--k-link-hover": config.colors.linkHover,
   "--k-deep": config.colors.deep,
+  "--k-eyebrow": config.colors.eyebrow,
   ...Object.fromEntries(Object.entries(config.colors.brand).map(([step, value]) => [`--k-brand-${step}`, value])),
   "--radius": config.radius.control,
   "--field-radius": config.radius.control,

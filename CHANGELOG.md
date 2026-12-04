@@ -5,25 +5,31 @@ follow [Semantic Versioning](https://semver.org).
 
 ## [0.18.0] — 2026-12-04
 
-"Sage Green": near-black ink on white, sage surfaces and lines, and green as an accent for links and small labels.
-
-### Changed
-- Default colours: ink `#0a0a0a`, inkHover `#2a2a2a`, muted `#66635d` (warm neutral grey), border `#d2eac9`,
-  control `#52924f`, soft `#f4fbf2`, softHover `#e7f4e1`, decor `#a8cba0`; the page stays white. Contrast on white /
-  on soft: ink 19.8 / 18.8, muted 6.0 / 5.7, link 5.2 / 4.9, control 3.8 / 3.6. A shop with its own `colors` must
-  add `link`, `linkHover`, `deep` and `brand` (see Added).
-- Text links (articles and information pages, product notes, shipping/returns lines, sign-in and order links, the
-  footer credit) and eyebrow labels are `link`, `linkHover` under the pointer; they were ink or muted.
-- A hero slide without a photo and the demo notice are `deep` (were ink). The "new" badge is `deep` on brand 100
-  (was white on ink). Value props icons are `link` (were `decor`).
-- The line of the header search field is `control` (was `border`), like every other input.
-- The footer stays white and gets a `border` hairline on top. Loading skeletons use `soft` / `softHover` (were Tailwind greys).
+Palette presets: the default is neutral black on white again; "Ivory Taupe" and "Sage Green" are one line away.
 
 ### Added
-- `colors.link`, `colors.linkHover` (`--k-link`, `--k-link-hover`; Tailwind `text-link`, `hover:text-link-hover`)
-  and `colors.deep` (`--k-deep`; `bg-deep`, `text-deep`).
+- `theme.palettes.ts`: the presets `neutral` (default), `ivoryTaupe` (the default of 0.17.0) and `sageGreen`, and the
+  `Palette` type. `colors: palettes.sageGreen` in theme.config.ts switches; your own object of that shape works too.
+- `colors.link`, `colors.linkHover` (`--k-link`, `--k-link-hover`; Tailwind `text-link`, `hover:text-link-hover`):
+  text links and accent icons. `colors.eyebrow` (`--k-eyebrow`; `text-eyebrow`): small uppercase labels.
+  `colors.deep` (`--k-deep`; `bg-deep`, `text-deep`): dark banners.
 - `colors.brand`: a 50–900 scale (`--k-brand-50` … `--k-brand-900`; `bg-brand-100`, `text-brand-900`, …) the roles
   are picked from. 200 and 300 are for lines and decoration only, never text.
+
+### Changed
+- Default colours are the `neutral` preset: ink `#0c0c0c`, inkHover `#2b2b2b`, muted `#696969`, border `#e5e5e5`,
+  control `#8a8a8a`, soft `#f5f5f5`, softHover `#ebebeb`, decor `#a3a3a3`. To keep the look of 0.17.0 set
+  `colors: palettes.ivoryTaupe`. A shop with its own `colors` object must add `link`, `linkHover`, `eyebrow`, `deep`
+  and `brand`.
+- Text links (articles and information pages, product notes, shipping/returns lines, sign-in and order links) are
+  `link`, `linkHover` under the pointer; eyebrow labels and footer column titles are `eyebrow`. In `neutral` and
+  `ivoryTaupe` these are ink and muted as before; `sageGreen` makes them green.
+- A hero slide without a photo and the demo notice are `deep` (ink in `neutral`). The "new" badge is `deep` on brand
+  100 (was white on ink). Value props icons are `link` (were `decor`).
+- The line of the header search field is `control` (was `border`), like every other input.
+- The footer gets a `border` hairline on top. The "Kiln" link in its credit is ink at weight 500, underlined under
+  the pointer only (the weight keeps it apart from the muted text around it in every preset).
+- Loading skeletons use `soft` / `softHover` (were Tailwind greys).
 
 ## [0.17.0] — 2026-12-03
 

@@ -1,15 +1,16 @@
 /*
  * HeroUI v3 theme for Kiln (light mode). The colour values are set on <html> from theme.config.ts (--k-*); this
  * file maps them onto HeroUI's variables.
- *   Ink     text, primary buttons, icons, focus ring (#0A0A0A on white: 19.8:1)
- *   Muted   secondary text (#66635D: 6.0:1 on white, 5.7:1 on Soft, 5.3:1 on Soft hover)
+ *   Ink     text, primary buttons, icons, focus ring
+ *   Muted   secondary text (4.5:1 or better on white, Soft and Soft hover)
  *   Border  decorative hairlines, dividers, the line of a chip (never the only edge of an input)
  *   Control borders that must be seen: inputs, selects, checkboxes (3:1+)
  *   Soft    quiet surfaces: tiles, panels, chip hover, secondary buttons, photo placeholders
- *   Decor   decoration only: rules (1.8:1 on white, never text)
- *   Link    text links, eyebrow labels, accent icons (5.2:1 on white, 4.9:1 on Soft); Link hover under the pointer
- *   Deep    dark banners, hero slides without a photo (white on it 10.0:1), badge text on Soft hover
+ *   Decor   decoration only: rules (never text)
+ *   Link    text links, accent icons; Link hover under the pointer. Eyebrow: small uppercase labels
+ *   Deep    dark banners, hero slides without a photo (white text), badge text on Soft hover
  *   Brand   the 50–900 scale the roles above are picked from (--k-brand-50 … --k-brand-900)
+ * The values below are the "neutral" preset of theme.palettes.ts, only a fallback: <html> carries the configured ones.
  * Blur only on floating surfaces (see the frost utility in globals.css). Status colours for form errors and
  * system states only, never decoration. Started from the HeroUI "Uber" preset (structure, radius md 0.5rem).
  */
@@ -17,27 +18,28 @@
 [data-theme="light"] {
   color-scheme: light;
   --k-white: #ffffff;
-  --k-ink: #0a0a0a;
-  --k-muted: #66635d;
-  --k-border: #d2eac9;
-  --k-control: #52924f;
-  --k-soft: #f4fbf2;
-  --k-soft-hover: #e7f4e1; /* Soft pressed/hover: Ink on it 17.4:1, Muted 5.3:1, Link 4.5:1 */
-  --k-ink-hover: #2a2a2a; /* Ink hover: white on it 14.4:1 */
-  --k-decor: #a8cba0;
-  --k-link: #3f7a3d;
-  --k-link-hover: #30612f;
-  --k-deep: #214b21;
-  --k-brand-50: #f4fbf2;
-  --k-brand-100: #e7f4e1;
-  --k-brand-200: #d2eac9;
-  --k-brand-300: #a8cba0;
-  --k-brand-400: #86b97d;
-  --k-brand-500: #6aa565;
-  --k-brand-600: #52924f;
-  --k-brand-700: #3f7a3d;
-  --k-brand-800: #30612f;
-  --k-brand-900: #214b21;
+  --k-ink: #0c0c0c;
+  --k-muted: #696969;
+  --k-border: #e5e5e5;
+  --k-control: #8a8a8a;
+  --k-soft: #f5f5f5;
+  --k-soft-hover: #ebebeb;
+  --k-ink-hover: #2b2b2b;
+  --k-decor: #a3a3a3;
+  --k-link: #0c0c0c;
+  --k-link-hover: #4a4a4a;
+  --k-eyebrow: #696969;
+  --k-deep: #0c0c0c;
+  --k-brand-50: #f5f5f5;
+  --k-brand-100: #ebebeb;
+  --k-brand-200: #e5e5e5;
+  --k-brand-300: #c4c4c4;
+  --k-brand-400: #a3a3a3;
+  --k-brand-500: #8a8a8a;
+  --k-brand-600: #696969;
+  --k-brand-700: #4a4a4a;
+  --k-brand-800: #2b2b2b;
+  --k-brand-900: #0c0c0c;
 
   --background: var(--k-white);
   --border: var(--k-border);

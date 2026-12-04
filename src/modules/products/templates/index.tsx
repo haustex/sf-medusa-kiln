@@ -215,7 +215,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
             <div className="flex flex-col gap-stack-sm">
               {/* the maker (and, without the breadcrumb, the category too: the hierarchy stays visible), as links */}
               {(maker || category) && (
-                <p className="type-label text-link">
+                <p className="type-label text-eyebrow">
                   {maker && (
                     <Link href={href(`/collections/${maker.handle}`)} className="underline-offset-4 hover:text-link-hover hover:underline">
                       {maker.title}

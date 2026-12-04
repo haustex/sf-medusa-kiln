@@ -28,7 +28,7 @@ export default function SectionHeader({
   return (
     <div className={cn("flex items-start justify-between gap-stack-md", className)}>
       <div className="flex min-w-0 flex-col gap-stack-xs">
-        {eyebrow && <p className="type-label text-link">{eyebrow}</p>}
+        {eyebrow && <p className="type-label text-eyebrow">{eyebrow}</p>}
         <Heading id={id} className="type-h2">
           {title}
         </Heading>

@@ -117,7 +117,7 @@ export default async function Footer({ countryCode }: { countryCode: string }) {
               <>
                 {" · "}
                 {t.footer.theme}{" "}
-                <a href="https://github.com/haustex/sf-medusa-kiln" className="text-link underline underline-offset-4 hover:text-link-hover" rel="noopener">
+                <a href="https://github.com/haustex/sf-medusa-kiln" className="font-medium text-foreground underline-offset-4 decoration-1 hover:underline" rel="noopener">
                   Kiln
                 </a>{" "}
                 {t.footer.by} Haus Kayu
