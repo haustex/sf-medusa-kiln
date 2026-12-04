@@ -17,7 +17,7 @@ follow [Semantic Versioning](https://semver.org).
 - A hero slide without a photo and the demo notice are `deep` (were ink). The "new" badge is `deep` on brand 100
   (was white on ink). Value props icons are `link` (were `decor`).
 - The line of the header search field is `control` (was `border`), like every other input.
-- The footer is a `soft` surface (was white). Loading skeletons use `soft` / `softHover` (were Tailwind greys).
+- The footer stays white and gets a `border` hairline on top. Loading skeletons use `soft` / `softHover` (were Tailwind greys).
 
 ### Added
 - `colors.link`, `colors.linkHover` (`--k-link`, `--k-link-hover`; Tailwind `text-link`, `hover:text-link-hover`)

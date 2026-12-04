@@ -163,7 +163,7 @@ them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles
 - `ink` text, primary buttons and icons; `inkHover` a primary button's hover. `muted` secondary text. `border`
   hairlines, dividers and the line of a chip. `control` the border of inputs, selects and checkboxes (keep it at
   3:1 against the background). `soft` / `softHover` quiet surfaces: category tiles, value props, panels, chip
-  hover, secondary buttons, photo placeholders, skeletons, the footer. `decor` decoration only (rules; Tailwind
+  hover, secondary buttons, photo placeholders, skeletons. `decor` decoration only (rules; Tailwind
   `text-decor`, `border-decor`): it is too light for text. `link` / `linkHover` text links, eyebrow labels and
   accent icons (`text-link`, `hover:text-link-hover`). `deep` dark banners and hero slides without a photo, with
   white text (`bg-deep`), and badge text on `softHover` (`text-deep`).

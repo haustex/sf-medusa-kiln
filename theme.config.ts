@@ -208,8 +208,8 @@ const config = {
    * - `ink`: text, primary buttons, icons, focus ring (19.8:1 on white, 18.8:1 on soft). `inkHover`: a primary
    *   button under the pointer.
    * - `muted`: secondary text, a warm neutral grey (6.0:1 on white, 5.7:1 on soft, 5.3:1 on softHover).
-   * - `soft` (brand 50): quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover, skeletons,
-   *   footer); `softHover` (brand 100) is the same surface under the pointer and the ground of a "new" badge.
+   * - `soft` (brand 50): quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover,
+   *   skeletons); `softHover` (brand 100) is the same surface under the pointer and the ground of a "new" badge.
    * - `border` (brand 200): hairlines, dividers and the line of a chip; decorative, never the only edge of an input.
    * - `decor` (brand 300): decoration only (rules). 1.8:1 on white: never text, never an icon that carries meaning.
    * - `control` (brand 600): borders that must be seen: inputs, selects, checkboxes (3.8:1 on white, 3.6:1 on soft).

@@ -5,7 +5,7 @@
  *   Muted   secondary text (#66635D: 6.0:1 on white, 5.7:1 on Soft, 5.3:1 on Soft hover)
  *   Border  decorative hairlines, dividers, the line of a chip (never the only edge of an input)
  *   Control borders that must be seen: inputs, selects, checkboxes (3:1+)
- *   Soft    quiet surfaces: tiles, panels, chip hover, secondary buttons, photo placeholders, footer
+ *   Soft    quiet surfaces: tiles, panels, chip hover, secondary buttons, photo placeholders
  *   Decor   decoration only: rules (1.8:1 on white, never text)
  *   Link    text links, eyebrow labels, accent icons (5.2:1 on white, 4.9:1 on Soft); Link hover under the pointer
  *   Deep    dark banners, hero slides without a photo (white on it 10.0:1), badge text on Soft hover
