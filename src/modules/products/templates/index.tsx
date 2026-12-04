@@ -182,11 +182,11 @@ export default async function ProductTemplate({ product, region, countryCode }: 
         <div className="flex flex-col gap-stack-xs">
           <p>
             {fill(t.shippingReturnsBody, { location })}{" "}
-            <Link href={href("/shipping")} className="underline underline-offset-4">
+            <Link href={href("/shipping")} className="underline underline-offset-4 text-link hover:text-link-hover">
               {t.shippingLink}
             </Link>
             {" · "}
-            <Link href={href("/returns")} className="underline underline-offset-4">
+            <Link href={href("/returns")} className="underline underline-offset-4 text-link hover:text-link-hover">
               {t.returnsLink}
             </Link>
           </p>
@@ -215,9 +215,9 @@ export default async function ProductTemplate({ product, region, countryCode }: 
             <div className="flex flex-col gap-stack-sm">
               {/* the maker (and, without the breadcrumb, the category too: the hierarchy stays visible), as links */}
               {(maker || category) && (
-                <p className="type-label text-muted">
+                <p className="type-label text-link">
                   {maker && (
-                    <Link href={href(`/collections/${maker.handle}`)} className="underline-offset-4 hover:underline">
+                    <Link href={href(`/collections/${maker.handle}`)} className="underline-offset-4 hover:text-link-hover hover:underline">
                       {maker.title}
                     </Link>
                   )}
@@ -225,7 +225,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
                   {category && (!maker || !config.breadcrumb.visible) && (
                     <>
                       {maker && <span> · </span>}
-                      <Link href={href(`/categories/${category.handle}`)} className="underline-offset-4 hover:underline" data-testid="product-category">
+                      <Link href={href(`/categories/${category.handle}`)} className="underline-offset-4 hover:text-link-hover hover:underline" data-testid="product-category">
                         {category.name}
                       </Link>
                     </>

@@ -3,6 +3,28 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.18.0] — 2026-12-04
+
+"Sage Green": near-black ink on white, sage surfaces and lines, and green as an accent for links and small labels.
+
+### Changed
+- Default colours: ink `#0a0a0a`, inkHover `#2a2a2a`, muted `#66635d` (warm neutral grey), border `#d2eac9`,
+  control `#52924f`, soft `#f4fbf2`, softHover `#e7f4e1`, decor `#a8cba0`; the page stays white. Contrast on white /
+  on soft: ink 19.8 / 18.8, muted 6.0 / 5.7, link 5.2 / 4.9, control 3.8 / 3.6. A shop with its own `colors` must
+  add `link`, `linkHover`, `deep` and `brand` (see Added).
+- Text links (articles and information pages, product notes, shipping/returns lines, sign-in and order links, the
+  footer credit) and eyebrow labels are `link`, `linkHover` under the pointer; they were ink or muted.
+- A hero slide without a photo and the demo notice are `deep` (were ink). The "new" badge is `deep` on brand 100
+  (was white on ink). Value props icons are `link` (were `decor`).
+- The line of the header search field is `control` (was `border`), like every other input.
+- The footer is a `soft` surface (was white). Loading skeletons use `soft` / `softHover` (were Tailwind greys).
+
+### Added
+- `colors.link`, `colors.linkHover` (`--k-link`, `--k-link-hover`; Tailwind `text-link`, `hover:text-link-hover`)
+  and `colors.deep` (`--k-deep`; `bg-deep`, `text-deep`).
+- `colors.brand`: a 50–900 scale (`--k-brand-50` … `--k-brand-900`; `bg-brand-100`, `text-brand-900`, …) the roles
+  are picked from. 200 and 300 are for lines and decoration only, never text.
+
 ## [0.17.0] — 2026-12-03
 
 "Ivory Taupe": a warm palette on the same white page, and tables that the keyboard can reach.

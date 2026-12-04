@@ -190,7 +190,7 @@ export default function Panel({ open, onClose, countryCode, currencyCode, region
     if (part === "{processor}") return <Fragment key={i}>{config.provider === "anthropic" ? t.processorAnthropic : t.processorGeneric}</Fragment>
     if (part === "{privacy}")
       return (
-        <Link key={i} href={privacyHref} className="underline underline-offset-4" prefetch={false}>
+        <Link key={i} href={privacyHref} className="underline underline-offset-4 text-link hover:text-link-hover" prefetch={false}>
           {t.privacy}
         </Link>
       )

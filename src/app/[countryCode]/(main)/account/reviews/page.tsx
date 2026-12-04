@@ -70,7 +70,7 @@ export default async function ReviewsPage(props: Props) {
                 <p className="whitespace-pre-line text-sm">{r.body}</p>
                 <p className="text-sm text-muted">
                   {date(r.created_at)} ·{" "}
-                  <Link href={marketPath(countryCode, `/account/orders/${r.order_id}`)} prefetch={false} className="underline underline-offset-4">
+                  <Link href={marketPath(countryCode, `/account/orders/${r.order_id}`)} prefetch={false} className="underline underline-offset-4 text-link hover:text-link-hover">
                     {t.viewOrder}
                   </Link>
                 </p>

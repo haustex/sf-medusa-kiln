@@ -269,7 +269,7 @@ export default function BuyBox({ productId, title, countryCode, currency, option
             <p className="flex flex-wrap items-center gap-x-stack-sm gap-y-stack-xs rounded-control border border-separator px-stack-md py-stack-sm">
               <Check {...ICON} size={16} />
               <span>{t.added}</span>
-              <Link href={cartUrl} className="ml-auto font-medium underline underline-offset-4">
+              <Link href={cartUrl} className="ml-auto font-medium underline underline-offset-4 text-link hover:text-link-hover">
                 {t.viewCart}
               </Link>
             </p>

@@ -64,7 +64,7 @@ export default async function MakerPage(props: Props) {
           </Stack>
           {maker.description && <p className="type-body max-w-2xl text-muted">{maker.description}</p>}
           {maker.website && (
-            <a href={maker.website} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-medium underline underline-offset-4">
+            <a href={maker.website} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-medium underline underline-offset-4 text-link hover:text-link-hover">
               {t.makers.website}
             </a>
           )}

@@ -144,7 +144,12 @@ market prefix and answered in the same market (`/us/produk/x` → `/us/products/
 ## colors, valueProps, cardIconColor, radius, frost, buttons
 
 ```ts
-colors: { background: "#ffffff", ink: "#3a3732", inkHover: "#4a4640", muted: "#766759", border: "#e6d8c8", control: "#968574", soft: "#faf6ec", softHover: "#f3ecdd", decor: "#a89a8c" },
+colors: {
+  background: "#ffffff", ink: "#0a0a0a", inkHover: "#2a2a2a", muted: "#66635d",
+  border: "#d2eac9", control: "#52924f", soft: "#f4fbf2", softHover: "#e7f4e1", decor: "#a8cba0",
+  link: "#3f7a3d", linkHover: "#30612f", deep: "#214b21",
+  brand: { 50: "#f4fbf2", 100: "#e7f4e1", 200: "#d2eac9", 300: "#a8cba0", 400: "#86b97d", 500: "#6aa565", 600: "#52924f", 700: "#3f7a3d", 800: "#30612f", 900: "#214b21" },
+},
 valueProps: { tone: "soft" },
 cardIconColor: "light",
 radius: { control: "0.5rem", media: "0.75rem", sheet: "1rem" },
@@ -158,13 +163,19 @@ them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles
 - `ink` text, primary buttons and icons; `inkHover` a primary button's hover. `muted` secondary text. `border`
   hairlines, dividers and the line of a chip. `control` the border of inputs, selects and checkboxes (keep it at
   3:1 against the background). `soft` / `softHover` quiet surfaces: category tiles, value props, panels, chip
-  hover, secondary buttons, photo placeholders. `decor` decoration only (rules, large secondary icons; Tailwind
-  `text-decor`, `border-decor`): it is too light for text.
-- The default palette is "Ivory Taupe" (white page, warm ink, ivory surfaces, sand lines). Keep text contrast at
-  4.5:1 or better on both the background and `soft`: the defaults are 11.9:1 / 11.0:1 (ink), 5.5:1 / 5.1:1
-  (muted), 3.6:1 / 3.3:1 (control). The neutral palette before 0.17.0 was ink `#0c0c0c`, inkHover `#2b2b2b`,
-  muted `#6b6b6b`, border `#e5e5e5`, control `#8a8a8a`, soft `#f5f5f5`, softHover `#ebebeb`.
-- `valueProps.tone`: the value props band on the home page is a `soft` surface with ink text and `decor` icons
+  hover, secondary buttons, photo placeholders, skeletons, the footer. `decor` decoration only (rules; Tailwind
+  `text-decor`, `border-decor`): it is too light for text. `link` / `linkHover` text links, eyebrow labels and
+  accent icons (`text-link`, `hover:text-link-hover`). `deep` dark banners and hero slides without a photo, with
+  white text (`bg-deep`), and badge text on `softHover` (`text-deep`).
+- `brand` is the 50–900 scale the roles are picked from (`--k-brand-50` … `--k-brand-900`, `bg-brand-100`, …):
+  50/100 surfaces, 200/300 lines and decoration (never text), 600 control lines, 700/800 links, 900 dark surfaces.
+- The default palette is "Sage Green" (white page, near-black ink, sage surfaces and lines, green accents). Keep
+  text contrast at 4.5:1 or better on both the background and `soft`: the defaults are 19.8:1 / 18.8:1 (ink),
+  6.0:1 / 5.7:1 (muted), 5.2:1 / 4.9:1 (link), 3.8:1 / 3.6:1 (control). Earlier palettes: "Ivory Taupe" (0.17.0)
+  ink `#3a3732`, inkHover `#4a4640`, muted `#766759`, border `#e6d8c8`, control `#968574`, soft `#faf6ec`,
+  softHover `#f3ecdd`, decor `#a89a8c`; neutral (before 0.17.0) ink `#0c0c0c`, inkHover `#2b2b2b`, muted `#6b6b6b`,
+  border `#e5e5e5`, control `#8a8a8a`, soft `#f5f5f5`, softHover `#ebebeb`.
+- `valueProps.tone`: the value props band on the home page is a `soft` surface with ink text and `link` icons
   (`"soft"`) or an ink band with white text (`"ink"`, the look before 0.17.0).
 - `cardIconColor`: the heart and "+" over a card photo are white with a soft dark shadow (`"light"`) or ink with
   a light one (`"dark"`), whichever reads on your photos.

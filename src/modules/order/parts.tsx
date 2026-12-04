@@ -86,7 +86,7 @@ export function OrderMeta({ order, t, tc, countryCode, transferLink = true }: { 
         {paymentLabel && <span>{paymentLabel}</span>}
         {payment && <span className="text-muted tabular-nums">{formatPrice(payment.amount, order.currency_code)}</span>}
         {transfer && transferLink && (
-          <Link href={marketPath(countryCode, `/transfer/${order.id}`)} prefetch={false} className="inline-flex items-center gap-1 font-medium underline underline-offset-4" data-testid="order-transfer-link">
+          <Link href={marketPath(countryCode, `/transfer/${order.id}`)} prefetch={false} className="inline-flex items-center gap-1 font-medium underline underline-offset-4 text-link hover:text-link-hover" data-testid="order-transfer-link">
             {transfer.instructionsLink}
             <ArrowRight />
           </Link>

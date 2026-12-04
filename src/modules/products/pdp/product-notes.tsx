@@ -18,7 +18,7 @@ export function NoteRow({ icon, children, ...rest }: { icon: IconData; children:
 }
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
-const noteLink = "underline decoration-dotted underline-offset-4 hover:decoration-solid"
+const noteLink = "text-link underline decoration-dotted underline-offset-4 hover:text-link-hover hover:decoration-solid"
 
 /** `[label](href)` in a note → links: market-relative paths get the market prefix, absolute URLs open in a new tab */
 export function noteText(text: string, countryCode: string): React.ReactNode {

@@ -20,7 +20,7 @@ export default function Promo({ countryCode }: { countryCode: string }) {
         <Stack gap="lg" className="justify-center p-stack-lg lg:p-section">
           <Stack gap="md">
             <Stack gap="sm">
-              {promo.eyebrow && <p className="type-eyebrow text-muted">{tx(promo.eyebrow, lang)}</p>}
+              {promo.eyebrow && <p className="type-eyebrow">{tx(promo.eyebrow, lang)}</p>}
               <h2 id="promo-title" className="type-h2 max-w-[11.5em] text-balance">
                 {tx(promo.title, lang)}
               </h2>

@@ -16,15 +16,19 @@ import SheetDemo from "./sheet-demo"
 
 export const metadata: Metadata = { title: "Design tokens", robots: { index: false, follow: false } }
 
-const SWATCHES: { name: string; token: keyof typeof config.colors; note: string }[] = [
+const SWATCHES: { name: string; token: Exclude<keyof typeof config.colors, "brand">; note: string }[] = [
   { name: "Background", token: "background", note: "page" },
   { name: "Ink", token: "ink", note: "text, primary buttons" },
   { name: "Ink hover", token: "inkHover", note: "primary hover" },
-  { name: "Muted", token: "muted", note: "secondary text, 5.3:1" },
+  { name: "Muted", token: "muted", note: "secondary text, 6.0:1" },
   { name: "Border", token: "border", note: "hairlines only" },
   { name: "Control", token: "control", note: "input borders, 3:1+" },
   { name: "Soft", token: "soft", note: "chips, placeholders" },
   { name: "Soft hover", token: "softHover", note: "chip hover" },
+  { name: "Decor", token: "decor", note: "rules only, never text" },
+  { name: "Link", token: "link", note: "links, eyebrows, 5.2:1" },
+  { name: "Link hover", token: "linkHover", note: "link hover" },
+  { name: "Deep", token: "deep", note: "dark banners, white text" },
 ]
 const TYPE = [
   ["type-display", "Display 56–72 fluid · 600 · -0.03em"],
@@ -75,6 +79,15 @@ export default async function DesignPage(props: { params: Promise<{ countryCode:
               <span className="block aspect-[4/3] rounded-media border border-border" style={{ background: config.colors[s.token] }} />
               <span className="text-sm font-medium">{s.name}</span>
               <span className="type-price text-xs text-muted">{config.colors[s.token].toUpperCase()} · {s.note}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="max-w-2xl text-sm text-muted">Brand scale (colors.brand): 50/100 surfaces, 200/300 lines and decoration (never text), 600 control lines, 700/800 links, 900 dark surfaces.</p>
+        <ul className="grid grid-cols-5 gap-stack-sm sm:grid-cols-10">
+          {Object.entries(config.colors.brand).map(([step, value]) => (
+            <li key={step} className="flex flex-col gap-stack-xs">
+              <span className="block aspect-square rounded-control border border-border" style={{ background: value }} />
+              <span className="type-price text-xs text-muted">{step}</span>
             </li>
           ))}
         </ul>

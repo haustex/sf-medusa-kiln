@@ -111,8 +111,8 @@ export default async function ArticleTemplate({
           <header className="blog-column flex flex-col gap-stack-md">
             <div className="flex flex-col gap-stack-sm">
               {post.category && categoryHref && (
-                <p className="type-label text-muted">
-                  <Link href={categoryHref} className="underline-offset-4 hover:underline" data-testid="post-category">
+                <p className="type-label text-link">
+                  <Link href={categoryHref} className="underline-offset-4 hover:text-link-hover hover:underline" data-testid="post-category">
                     {post.category.name}
                   </Link>
                 </p>

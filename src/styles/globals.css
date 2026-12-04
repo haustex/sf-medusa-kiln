@@ -22,8 +22,23 @@
   --container-measure: var(--k-measure);
   /* Palette helpers (values in theme.css): border-control = borders of inputs/selects/checkboxes (>= 3:1) */
   --color-control: var(--k-control);
-  /* text-decor / border-decor: decoration only (rules, large secondary icons), never text */
+  /* text-decor / border-decor: decoration only (rules), never text */
   --color-decor: var(--k-decor);
+  /* text-link (HeroUI --link) + hover:text-link-hover: text links, eyebrow labels, accent icons */
+  --color-link-hover: var(--k-link-hover);
+  /* bg-deep: dark banners, hero slides without a photo (white text); text-deep: badge text on brand-100 */
+  --color-deep: var(--k-deep);
+  /* The brand scale behind the roles (theme.config.ts colors.brand) */
+  --color-brand-50: var(--k-brand-50);
+  --color-brand-100: var(--k-brand-100);
+  --color-brand-200: var(--k-brand-200);
+  --color-brand-300: var(--k-brand-300);
+  --color-brand-400: var(--k-brand-400);
+  --color-brand-500: var(--k-brand-500);
+  --color-brand-600: var(--k-brand-600);
+  --color-brand-700: var(--k-brand-700);
+  --color-brand-800: var(--k-brand-800);
+  --color-brand-900: var(--k-brand-900);
   /* lg radius for photos, cards, tiles, hero (buttons/inputs stay md = --radius) */
   --radius-control: var(--radius);
   --radius-media: var(--k-radius-media);
@@ -233,7 +248,7 @@
 }
 @utility type-eyebrow {
   font-size: var(--type-xs);
-  @apply leading-[1.25] font-medium uppercase tracking-[0.08em] text-muted;
+  @apply leading-[1.25] font-medium uppercase tracking-[0.08em] text-link;
 }
 
 /*

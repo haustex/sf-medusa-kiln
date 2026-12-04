@@ -9,7 +9,7 @@ export default function EyebrowLink({ href, children }: { href: string; children
     <p>
       <Link
         href={href}
-        className="type-eyebrow inline-flex min-h-6 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-focus"
+        className="type-eyebrow inline-flex min-h-6 items-center rounded-sm underline-offset-4 outline-none hover:text-link-hover hover:underline focus-visible:ring-2 focus-visible:ring-focus"
       >
         {children}
       </Link>

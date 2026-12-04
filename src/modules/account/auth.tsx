@@ -58,7 +58,7 @@ function LoginForm({ labels, onRegister }: { labels: Labels; onRegister: () => v
       </form>
       <p className="text-center text-sm text-muted">
         {t.login.noAccount}{" "}
-        <button type="button" onClick={onRegister} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4" data-testid="register-button">
+        <button type="button" onClick={onRegister} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 text-link hover:text-link-hover" data-testid="register-button">
           {t.login.register}
         </button>
       </p>
@@ -71,7 +71,7 @@ function RegisterForm({ labels, onLogin }: { labels: Labels; onLogin: () => void
   const { countryCode } = useParams() as { countryCode: string }
   const [message, formAction, pending] = useActionState(signup, null)
   const link = (href: string, label: string) => (
-    <Link href={marketPath(countryCode, href)} prefetch={false} className="font-medium text-foreground underline underline-offset-4">
+    <Link href={marketPath(countryCode, href)} prefetch={false} className="font-medium underline underline-offset-4 text-link hover:text-link-hover">
       {label}
     </Link>
   )
@@ -108,7 +108,7 @@ function RegisterForm({ labels, onLogin }: { labels: Labels; onLogin: () => void
       </form>
       <p className="text-center text-sm text-muted">
         {t.register.haveAccount}{" "}
-        <button type="button" onClick={onLogin} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4">
+        <button type="button" onClick={onLogin} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 text-link hover:text-link-hover">
           {t.register.login}
         </button>
       </p>

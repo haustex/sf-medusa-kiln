@@ -30,7 +30,7 @@ export default async function PageLayout(props: { children: React.ReactNode; par
     <>
       {process.env.KILN_DEMO_NOTICE === "true" && (
         // Demo deployments (KILN_DEMO_NOTICE=true): a one-line notice above the header
-        <p className="bg-foreground px-container-x py-2 text-center text-xs text-background" role="note" data-testid="demo-notice">
+        <p className="bg-deep px-container-x py-2 text-center text-xs text-background" role="note" data-testid="demo-notice">
           {getDictionary(countryCode).demo.notice}
         </p>
       )}

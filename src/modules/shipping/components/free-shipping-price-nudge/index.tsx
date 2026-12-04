@@ -114,7 +114,7 @@ export default function FreeShippingPriceNudge({ variant = "inline", cart, shipp
       </div>
       {bar}
       {cartHref && (
-        <Link href={cartHref} prefetch={false} className="w-fit font-medium underline underline-offset-4">
+        <Link href={cartHref} prefetch={false} className="w-fit font-medium underline underline-offset-4 text-link hover:text-link-hover">
           {t.viewCart}
         </Link>
       )}

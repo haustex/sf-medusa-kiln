@@ -13,7 +13,7 @@ const icons = [packageOpen, leaf, truck, undo2]
 
 /**
  * Value props as a full-bleed band (edge to edge, the content stays in the container). theme.config.ts
- * valueProps.tone: "soft" = the soft surface with ink titles, muted body and decor icons; "ink" = an ink band with
+ * valueProps.tone: "soft" = the soft surface with ink titles, muted body and link icons; "ink" = an ink band with
  * white titles and icons and a light body (AA on ink). 2 × 2 on phones and tablets, one row of 4 from lg.
  */
 export default function ValueProps({ t }: { t: Dictionary["home"] }) {
@@ -27,7 +27,7 @@ export default function ValueProps({ t }: { t: Dictionary["home"] }) {
         {t.values.map((v, i) => {
           return (
             <li key={v.title} className="flex flex-col gap-stack-sm sm:flex-row sm:gap-stack-md">
-              <Icon icon={icons[i % icons.length]} size={24} className={cn("shrink-0", ink ? "text-background" : "text-decor")} />
+              <Icon icon={icons[i % icons.length]} size={24} className={cn("shrink-0", ink ? "text-background" : "text-link")} />
               <div className="flex flex-col gap-stack-xs">
                 <h3 className="text-sm font-medium sm:text-base">{v.title}</h3>
                 <p className={cn("text-sm", ink ? "text-background/70" : "text-muted")}>{v.body}</p>

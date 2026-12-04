@@ -219,7 +219,7 @@ export default function HeroSlider({ slides, autoplay, labels }: { slides: HeroS
                   role={many ? "group" : undefined}
                   aria-roledescription={many ? "slide" : undefined}
                   aria-label={many ? fill(labels.slideOf, { n: i + 1, total: count }) : undefined}
-                  className={cn("relative overflow-hidden md:aspect-[12/5]", textOnly ? "aspect-square" : "aspect-[4/5]", text && "bg-foreground")}
+                  className={cn("relative overflow-hidden md:aspect-[12/5]", textOnly ? "aspect-square" : "aspect-[4/5]", text && "bg-deep")}
                 >
                   {!text && <SlideImage slide={s} first={first} load={first || rest} />}
                   {/* scrim: white copy stays AA on any photo */}

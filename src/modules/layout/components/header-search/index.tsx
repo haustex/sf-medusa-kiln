@@ -27,7 +27,7 @@ export default function HeaderSearch({ action, placeholder, label, formLabel, de
         <label
           className={cn(
             s.group(),
-            "glass h-11 rounded-button border-0 hover:bg-(--k-glass-bg) md:h-12"
+            "glass h-11 rounded-button border-0 [--k-glass-line:var(--k-control)] hover:bg-(--k-glass-bg) md:h-12"
           )}
         >
           <span className="sr-only">{label}</span>

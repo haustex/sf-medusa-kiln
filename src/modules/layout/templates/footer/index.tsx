@@ -59,7 +59,7 @@ export default async function Footer({ countryCode }: { countryCode: string }) {
   const columns = config.brand.footerColumns.length + (shop ? 1 : 0) + (socialColumn ? 1 : 0)
 
   return (
-    <footer className="mt-section bg-surface">
+    <footer className="mt-section bg-default">
       <div className="content-container grid grid-cols-2 gap-x-gutter gap-y-section py-section lg:gap-x-section" style={{ ["--footer-columns" as string]: columns }} data-testid="footer">
         <style>{`@media (min-width: 1024px) { [data-testid="footer"] { grid-template-columns: 1.4fr repeat(var(--footer-columns), 1fr); } }`}</style>
         <div className="col-span-2 lg:col-span-1">
@@ -117,7 +117,7 @@ export default async function Footer({ countryCode }: { countryCode: string }) {
               <>
                 {" · "}
                 {t.footer.theme}{" "}
-                <a href="https://github.com/haustex/sf-medusa-kiln" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground" rel="noopener">
+                <a href="https://github.com/haustex/sf-medusa-kiln" className="text-link underline underline-offset-4 hover:text-link-hover" rel="noopener">
                   Kiln
                 </a>{" "}
                 {t.footer.by} Haus Kayu

@@ -4,12 +4,12 @@ export type BadgeTone = "neutral" | "new" | "sale" | "stock" | "low"
 
 /**
  * Small label on cards and PDPs ("Handmade", "Custom", "Baru", "-20%", "Sisa 2"). Palette only (docs/keputusan.md
- * "Palet v3"): Soft / Ink / White + Control border. `overPhoto`: a glass-photo pill (translucent white, hairline,
+ * "Palet v3"): Soft / Ink / White + Control border; "new" is Deep on brand 100. `overPhoto`: a glass-photo pill (translucent white, hairline,
  * blur; solid where there is no backdrop-filter) for labels over a photo.
  */
 const tones: Record<BadgeTone, string> = {
   neutral: "bg-default text-foreground",
-  new: "bg-foreground text-surface",
+  new: "bg-brand-100 text-deep",
   sale: "bg-surface text-foreground border border-control",
   stock: "bg-default text-foreground",
   low: "bg-surface text-foreground border border-control",

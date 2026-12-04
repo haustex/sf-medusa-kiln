@@ -201,7 +201,7 @@ export default function DoitPaymentPanel({ cart, providerId, labels: t, redirect
             </Button>
           )}
           {waiting && p?.hosted_url && (
-            <a href={p.hosted_url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center text-sm underline underline-offset-4 hover:text-muted" data-testid="doit-hosted-link">
+            <a href={p.hosted_url} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center text-sm underline underline-offset-4 text-link hover:text-link-hover" data-testid="doit-hosted-link">
               {t.openHosted}
             </a>
           )}

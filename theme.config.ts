@@ -202,28 +202,50 @@ const config = {
   images: { route: false as boolean, segments: { product: "products", blog: "blog" } },
 
   /**
-   * Colours ("Ivory Taupe"): white page, warm ink, ivory surfaces, sand lines.
-   * - `ink`: text, primary buttons, icons (11.9:1 on white, 11.0:1 on soft). `inkHover`: a primary button under the pointer.
-   * - `muted`: secondary text, a darkened taupe (5.5:1 on white, 5.1:1 on soft, 4.6:1 on softHover).
-   * - `soft`: quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover, skeletons); `softHover`
-   *   is the same surface under the pointer.
-   * - `border`: hairlines, dividers and the line of a chip; decorative, never the only edge of an input.
-   * - `control`: borders that must be seen: inputs, selects, checkboxes (3.6:1 on white, 3.3:1 on soft).
-   * - `decor`: decoration only (rules, large secondary icons). 2.7:1 on white: never text.
+   * Colours ("Sage Green"): white page, near-black ink, sage surfaces and lines, green
+   * only as an accent. `brand` is the full 50–900 scale (CSS `--k-brand-50` … `--k-brand-900`, Tailwind
+   * `bg-brand-100`, `text-brand-900`, …); the roles below pick from it.
+   * - `ink`: text, primary buttons, icons, focus ring (19.8:1 on white, 18.8:1 on soft). `inkHover`: a primary
+   *   button under the pointer.
+   * - `muted`: secondary text, a warm neutral grey (6.0:1 on white, 5.7:1 on soft, 5.3:1 on softHover).
+   * - `soft` (brand 50): quiet surfaces (category tiles, value props, the "at a glance" panel, chip hover, skeletons,
+   *   footer); `softHover` (brand 100) is the same surface under the pointer and the ground of a "new" badge.
+   * - `border` (brand 200): hairlines, dividers and the line of a chip; decorative, never the only edge of an input.
+   * - `decor` (brand 300): decoration only (rules). 1.8:1 on white: never text, never an icon that carries meaning.
+   * - `control` (brand 600): borders that must be seen: inputs, selects, checkboxes (3.8:1 on white, 3.6:1 on soft).
+   * - `link` (brand 700): text links, eyebrow labels, accent icons (5.2:1 on white, 4.9:1 on soft, 4.5:1 on
+   *   softHover). `linkHover` (brand 800): the same under the pointer.
+   * - `deep` (brand 900): dark banners and hero slides without a photo (white text 10.0:1), badge text on softHover
+   *   (8.8:1).
    */
   colors: {
     background: "#ffffff",
-    ink: "#3a3732",
-    inkHover: "#4a4640",
-    muted: "#766759",
-    border: "#e6d8c8",
-    control: "#968574",
-    soft: "#faf6ec",
-    softHover: "#f3ecdd",
-    decor: "#a89a8c",
+    ink: "#0a0a0a",
+    inkHover: "#2a2a2a",
+    muted: "#66635d",
+    border: "#d2eac9",
+    control: "#52924f",
+    soft: "#f4fbf2",
+    softHover: "#e7f4e1",
+    decor: "#a8cba0",
+    link: "#3f7a3d",
+    linkHover: "#30612f",
+    deep: "#214b21",
+    brand: {
+      50: "#f4fbf2",
+      100: "#e7f4e1",
+      200: "#d2eac9",
+      300: "#a8cba0",
+      400: "#86b97d",
+      500: "#6aa565",
+      600: "#52924f",
+      700: "#3f7a3d",
+      800: "#30612f",
+      900: "#214b21",
+    },
   },
 
-  /** Value props band on the home page: "soft" = a `soft` surface with ink text and `decor` icons, "ink" = an ink band with white text */
+  /** Value props band on the home page: "soft" = a `soft` surface with ink text and `link` icons, "ink" = an ink band with white text */
   valueProps: { tone: "soft" as "soft" | "ink" },
 
   /** Heart and "+" over a card photo: "light" = white icons with a soft dark shadow, "dark" = ink icons with a light one */
