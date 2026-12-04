@@ -10,6 +10,7 @@ Palette presets: the default is neutral black on white again; "Ivory Taupe" and 
 ### Added
 - `theme.palettes.ts`: the presets `neutral` (default), `ivoryTaupe` (the default of 0.17.0) and `sageGreen`, and the
   `Palette` type. `colors: palettes.sageGreen` in theme.config.ts switches; your own object of that shape works too.
+  `ivoryTaupe` has not been tested since the new roles were added (untested): run `pnpm check:a11y` before using it.
 - `colors.link`, `colors.linkHover` (`--k-link`, `--k-link-hover`; Tailwind `text-link`, `hover:text-link-hover`):
   text links and accent icons. `colors.eyebrow` (`--k-eyebrow`; `text-eyebrow`): small uppercase labels.
   `colors.deep` (`--k-deep`; `bg-deep`, `text-deep`): dark banners.

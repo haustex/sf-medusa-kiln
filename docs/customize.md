@@ -170,12 +170,13 @@ them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles
   | Preset | Look | ink | muted | link / eyebrow | soft | border | control | deep |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- |
   | `neutral` (default) | black on white, grey surfaces | `#0c0c0c` | `#696969` | ink / muted | `#f5f5f5` | `#e5e5e5` | `#8a8a8a` | ink |
-  | `ivoryTaupe` | warm ink, ivory surfaces, sand lines | `#3a3732` | `#766759` | ink / muted | `#faf6ec` | `#e6d8c8` | `#968574` | ink |
+  | `ivoryTaupe` (untested in 0.18.0) | warm ink, ivory surfaces, sand lines | `#3a3732` | `#766759` | ink / muted | `#faf6ec` | `#e6d8c8` | `#968574` | ink |
   | `sageGreen` | near-black ink, sage surfaces, green accents | `#0a0a0a` | `#66635d` | `#3f7a3d` / `#3f7a3d` | `#f4fbf2` | `#d2eac9` | `#52924f` | `#214b21` |
 
   Contrast on white / `soft` / `softHover`: neutral ink 19.6 / 17.9 / 16.4, muted 5.5 / 5.0 / 4.6; ivoryTaupe ink
   11.9 / 11.0 / 10.1, muted 5.5 / 5.1 / 4.6; sageGreen ink 19.8 / 18.8 / 17.4, muted 6.0 / 5.7 / 5.3, link 5.2 /
-  4.9 / 4.5, white on deep 10.0.
+  4.9 / 4.5, white on deep 10.0. `neutral` and `sageGreen` pass `pnpm check:a11y`; `ivoryTaupe` has not been run
+  through it since `link`, `eyebrow` and `deep` were added: check it against a build before you ship it.
 - Your own palette: copy a preset into theme.config.ts (`colors: { ...palettes.neutral, link: "#1d4ed8" }` or a full
   object typed `Palette`). Keep text at 4.5:1 or better on the background, `soft` and `softHover`, `control` at 3:1,
   and run `pnpm check:a11y` against a build: it reports every pair that falls short.

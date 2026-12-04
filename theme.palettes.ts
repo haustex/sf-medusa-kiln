@@ -57,7 +57,8 @@ const neutral: Palette = {
 }
 
 /**
- * Ivory Taupe: warm ink, ivory surfaces, sand lines, no accent colour (the default of 0.17.0).
+ * Ivory Taupe: warm ink, ivory surfaces, sand lines, no accent colour (the default of 0.17.0). Not tested since the
+ * link / eyebrow / deep roles were added in 0.18.0: run `pnpm check:a11y` against a build before using it.
  * On white / soft / softHover: ink 11.9 / 11.0 / 10.1, muted 5.5 / 5.1 / 4.6; control 3.6 / 3.3.
  */
 const ivoryTaupe: Palette = {
