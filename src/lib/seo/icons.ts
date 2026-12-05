@@ -2,12 +2,12 @@ import "server-only"
 import config from "@theme"
 import { tx } from "@lib/i18n/localized"
 import { DEFAULT_MARKET, getMarket } from "@lib/util/market"
-import { createHash, type BinaryLike } from "node:crypto"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import type { Metadata, MetadataRoute } from "next"
 
-const hash = (data: BinaryLike) => createHash("sha1").update(data).digest("hex").slice(0, 8)
+const hash = (data: string | Uint8Array) => createHash("sha1").update(data).digest("hex").slice(0, 8)
 const cache = new Map<string, string>()
 
 /**
@@ -21,7 +21,7 @@ export function versioned(url: string): string {
   let out = cache.get(url)
   if (out === undefined) {
     try {
-      out = `${url}?v=${hash(fs.readFileSync(path.join(process.cwd(), "public", url)))}`
+      out = `${url}?v=${hash(new Uint8Array(fs.readFileSync(path.join(process.cwd(), "public", url))))}`
     } catch {
       out = url
     }
