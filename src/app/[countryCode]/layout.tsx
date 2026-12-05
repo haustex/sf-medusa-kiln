@@ -1,3 +1,4 @@
+import { iconMetadata } from "@lib/seo/icons"
 import { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 
@@ -22,8 +23,7 @@ export async function generateMetadata(props: { params: Promise<{ countryCode: s
   return {
     metadataBase: new URL(getBaseURL()),
     title: { template: `%s | ${config.brand.titleSuffix}`, default: config.brand.name },
-    manifest: "/manifest.webmanifest",
-    icons: { icon: config.brand.icons.favicon, apple: [{ url: config.brand.icons.apple, sizes: "180x180" }] },
+    ...iconMetadata(),
     ...(SITE_LIVE ? {} : { robots: { index: false, follow: false } }),
     openGraph: { ...ogBase(cc), type: "website", images: [brandShareImage(getBaseURL().replace(/\/$/, ""), cc)] },
     twitter: { card: "summary_large_image" },

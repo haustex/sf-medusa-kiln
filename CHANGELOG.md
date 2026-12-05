@@ -3,6 +3,14 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.19.1] — 2026-12-05
+
+### Added
+- Cache busting for icons: every icon link, the manifest's icons and the manifest link carry `?v=<hash>` of the
+  file's content (`src/lib/seo/icons.ts`), so an icon replaced under the same name is fetched again by browsers and a
+  CDN. `/favicon.ico` asked for without the query and the JSON-LD `logo` keep their plain address: purge those at
+  the CDN when the files change.
+
 ## [0.19.0] — 2026-12-04
 
 Favicons, app icons and the web manifest are set in theme.config.ts.

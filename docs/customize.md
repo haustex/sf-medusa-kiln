@@ -706,6 +706,9 @@ icons: {
 - `manifest`, `themeColor` and `backgroundColor` fill `/manifest.webmanifest` (`src/app/manifest.ts`; name and
   description from `brand`). A `purpose: "maskable"` icon must keep its drawing inside the middle 80%.
 - `logo` is Organization.logo and the publisher logo of articles in JSON-LD.
+- Replacing a file under the same name is enough: the links in `<head>`, the manifest link and the manifest's icons
+  carry `?v=<hash of the file>`, so the address changes with the picture. Two addresses stay plain, `/favicon.ico`
+  asked for unprompted and the JSON-LD `logo`: purge them at your CDN after a change.
 
 ### Kiln inside a monorepo
 
