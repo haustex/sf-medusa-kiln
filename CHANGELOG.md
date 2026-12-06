@@ -3,6 +3,13 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.19.2] — 2026-12-06
+
+### Fixed
+- A parent category lists the products of its sub-categories: the category page, its counts in the category rows and
+  the home category cards (`withDescendants` in `src/lib/util/categories.ts`). The Store API matches `category_id`
+  exactly, so a parent whose products all sit in its children showed "0 products" and lost its card on the home page.
+
 ## [0.19.1] — 2026-12-05
 
 ### Added

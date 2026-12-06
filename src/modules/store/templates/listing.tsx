@@ -5,7 +5,7 @@ import { __iconData as x } from "lucide-react/icons/x"
 
 import config from "@theme"
 import { listCategories } from "@lib/data/categories"
-import { shownCategories } from "@lib/util/categories"
+import { shownCategories, withDescendants } from "@lib/util/categories"
 import { productAlts } from "@lib/data/image-alt"
 import { listProducts } from "@lib/data/products"
 import { cardRating, getProductRatings } from "@lib/data/reviews"
@@ -65,18 +65,17 @@ export default async function ListingTemplate({
   const link = (q: ListingQuery) => href(basePath + listingSearch(q))
   const pageSize = config.listing.pageSize
 
-  const [{ response }, categories] = await Promise.all([
-    listProducts({
-      countryCode,
-      queryParams: {
-        limit: config.listing.scan,
-        fields: `${PRODUCT_CARD_FIELDS},*collection`,
-        ...(categoryId ? { category_id: [categoryId] } : {}),
-        ...(collectionId ? { collection_id: [collectionId] } : {}),
-      },
-    }).catch(() => ({ response: { products: [], count: 0 } })),
-    listCategories({ fields: "id,name,handle,rank,parent_category_id", limit: 100 }, countryCode).catch(() => []),
-  ])
+  // categories first (cached): a parent category also lists the products of its sub-categories
+  const categories = await listCategories({ fields: "id,name,handle,rank,parent_category_id", limit: 100 }, countryCode).catch(() => [])
+  const { response } = await listProducts({
+    countryCode,
+    queryParams: {
+      limit: config.listing.scan,
+      fields: `${PRODUCT_CARD_FIELDS},*collection`,
+      ...(categoryId ? { category_id: withDescendants(categories, categoryId) } : {}),
+      ...(collectionId ? { collection_id: [collectionId] } : {}),
+    },
+  }).catch(() => ({ response: { products: [], count: 0 } }))
   const scanned = response.products
   const ratings = config.listing.filters.rating ? await getProductRatings(scanned.map((p) => p.id)) : new Map()
 
@@ -101,7 +100,10 @@ export default async function ListingTemplate({
   const byRank = (a: { rank?: number | null }, b: { rank?: number | null }) => (a.rank ?? 0) - (b.rank ?? 0)
   const topLevel = shownCategories(categories.filter((c) => !c.parent_category_id)).sort(byRank)
   const children = categoryId ? categories.filter((c) => c.parent_category_id === categoryId).sort(byRank) : []
-  const inCategory = (id: string) => scanned.filter((p) => p.categories?.some((c) => c.id === id)).length
+  const inCategory = (id: string) => {
+    const ids = withDescendants(categories, id)
+    return scanned.filter((p) => p.categories?.some((c) => ids.includes(c.id))).length
+  }
   const categoryRows: CategoryLink[] = (children.length ? children : topLevel).map((c) => ({
     label: c.name,
     href: href(`/categories/${c.handle}`),

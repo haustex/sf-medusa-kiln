@@ -10,7 +10,7 @@ import { organizationSchema, websiteSchema } from "@lib/seo/organization"
 import { JsonLd } from "@lib/seo/jsonld"
 import { getMarket, marketAlternates, marketPath, marketUrl } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
-import { shownCategories } from "@lib/util/categories"
+import { shownCategories, withDescendants } from "@lib/util/categories"
 import { PRODUCT_CARD_FIELDS, toProductCard } from "@lib/util/product-card"
 import { Page, ProductGrid, Section } from "@modules/ds"
 import CatalogCard from "@modules/products/components/catalog-card"
@@ -38,11 +38,11 @@ export async function generateMetadata(props: { params: Promise<{ countryCode: s
 }
 
 /**
- * The two newest products of a category, as thumbnail URLs (the category cards). Fetched at render time like the
+ * The two newest products of a category (its sub-categories included), as thumbnail URLs (the category cards). Fetched at render time like the
  * rest of the page, so the cards follow the catalogue within the page's revalidation (60 s).
  */
-const newestThumbnails = (countryCode: string, categoryId: string) =>
-  listProducts({ countryCode, queryParams: { category_id: [categoryId], limit: 2, order: "-created_at", fields: "id,handle,thumbnail,title" } })
+const newestThumbnails = (countryCode: string, categoryIds: string[]) =>
+  listProducts({ countryCode, queryParams: { category_id: categoryIds, limit: 2, order: "-created_at", fields: "id,handle,thumbnail,title" } })
     .then(({ response }) => response.products.map((p) => p.thumbnail).filter((u): u is string => !!u))
     .catch(() => [] as string[])
 
@@ -53,12 +53,12 @@ export default async function Home(props: { params: Promise<{ countryCode: strin
 
   const [{ response }, categories] = await Promise.all([
     listProducts({ countryCode, queryParams: { limit: 8, fields: PRODUCT_CARD_FIELDS } }).catch(() => ({ response: { products: [], count: 0 } })),
-    listCategories({ fields: "id,name,handle,rank,parent_category_id,metadata", limit: 20 }, countryCode).catch(() => []),
+    listCategories({ fields: "id,name,handle,rank,parent_category_id,metadata", limit: 100 }, countryCode).catch(() => []),
   ])
   const alts = await productAlts(countryCode, response.products.map((p) => p.id))
   const products = response.products.map((p) => toProductCard(p, countryCode, undefined, alts))
   const topCategories = shownCategories(categories.filter((c) => !c.parent_category_id)).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).slice(0, CATEGORY_CARDS)
-  const thumbnails = await Promise.all(topCategories.map((c) => newestThumbnails(countryCode, c.id)))
+  const thumbnails = await Promise.all(topCategories.map((c) => newestThumbnails(countryCode, withDescendants(categories, c.id))))
   // two newest products; one product = one photo; none = the category's own image (metadata.image); nothing = no card
   const categoryCards = topCategories
     .map((c, i) => {
