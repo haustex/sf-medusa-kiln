@@ -30,7 +30,8 @@ const fill = (s: string, title: string) => s.replace("{title}", title)
 /**
  * The "+" in a card's bottom-right corner. One variant: adds it straight to the cart (spinner while pending, a tick
  * for 1.6 s, the header count refreshes through CART_UPDATED_EVENT). Several variants: opens the quick view to pick
- * one. Sold out: disabled. 44 px transparent target; the icon alone over the photo (k-card-icon).
+ * one. Sold out: disabled. A small glass-photo disc (36px, 32px from sm) with an ink icon, always visible; the button
+ * itself is a 44px transparent target around it.
  */
 export default function CardAdd({ product, countryCode, labels }: { product: ProductCardData; countryCode: string; labels: CardAddLabels }) {
   const [pending, start] = useTransition()
@@ -82,20 +83,19 @@ export default function CardAdd({ product, countryCode, labels }: { product: Pro
         title={soldOut ? labels.soldOut : undefined}
         data-testid="card-add"
         className={cn(
-          "inline-flex size-11 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          // bare icon over the photo (k-card-icon: colour from theme.config.ts cardIconColor), no background or shadow
-          "k-card-icon",
-          state === "error" && "ring-2 ring-danger"
+          "group/ci inline-flex size-11 items-center justify-center rounded-full outline-none",
+          "disabled:cursor-not-allowed disabled:opacity-50"
         )}
       >
+        <span className={cn("glass-photo flex size-9 items-center justify-center rounded-full group-focus-visible/ci:outline-2 group-focus-visible/ci:outline-offset-2 group-focus-visible/ci:outline-focus sm:size-8", state === "error" && "outline-2 outline-offset-2 outline-danger")}>
         {pending ? (
-          <LoaderCircle {...ICON} size={22} strokeWidth={2} className="animate-spin motion-reduce:animate-none" />
+          <LoaderCircle {...ICON} size={18} strokeWidth={2} className="animate-spin motion-reduce:animate-none" />
         ) : state === "added" ? (
-          <Check {...ICON} size={22} strokeWidth={2} />
+          <Check {...ICON} size={18} strokeWidth={2} />
         ) : (
-          <Plus {...ICON} size={22} strokeWidth={2} />
+          <Plus {...ICON} size={18} strokeWidth={2} />
         )}
+        </span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">
         {state === "added" ? `${labels.addedShort}: ${product.title}` : state === "error" ? labels.addError : ""}

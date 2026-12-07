@@ -141,12 +141,11 @@ Permanent redirects (308) for addresses from before this theme. Patterns are mat
 market prefix and answered in the same market (`/us/produk/x` → `/us/products/x`); `:name` matches one segment,
 `:name*` everything that follows; the query string is kept. Handled in `src/proxy.ts`, so no page is rendered.
 
-## colors, valueProps, cardIconColor, radius, frost, buttons
+## colors, valueProps, radius, frost, buttons
 
 ```ts
 colors: palettes.neutral,
 valueProps: { tone: "soft" },
-cardIconColor: "light",
 radius: { control: "0.5rem", media: "0.75rem", sheet: "1rem" },
 frost: { alpha: 0.8, blur: "14px" },
 buttons: { style: "glass", radius: "9999px" },
@@ -182,8 +181,6 @@ them onto HeroUI's variables, so buttons, inputs, chips and sheets follow. Roles
   and run `pnpm check:a11y` against a build: it reports every pair that falls short.
 - `valueProps.tone`: the value props band on the home page is a `soft` surface with ink text and `link` icons
   (`"soft"`) or an ink band with white text (`"ink"`, the look before 0.17.0).
-- `cardIconColor`: the heart and "+" over a card photo are white with a soft dark shadow (`"light"`) or ink with
-  a light one (`"dark"`), whichever reads on your photos.
 - `radius.control` buttons, inputs, chips; `radius.media` photos, cards, tiles, hero; `radius.sheet` bottom sheets
   and drawers. Tailwind utilities `rounded-control`, `rounded-media`, `rounded-sheet` use them.
 - `frost`: the frosted surfaces (sticky header and its search field, mega menu, cart drawer, quick view, filter

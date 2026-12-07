@@ -3,6 +3,18 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.21.2] — 2026-12-07
+
+### Fixed
+- Product cards: the heart and the "+" were bare white icons and vanished on photos with a white background. Both
+  are now small glass discs like the heart on the product page (`glass-photo`: translucent white, blur, hairline and
+  soft shadow; 32px, 36px on phones) with an ink icon, always visible, on every card (home, listings, related,
+  search, wishlist). The heart is an outline, filled ink when saved. The tap target stays 44px.
+
+### Removed
+- `cardIconColor` in `theme.config.ts` and the `k-card-icon` utilities: the discs read on light and dark photos, so
+  the option has nothing left to choose. A leftover key in your own config is ignored.
+
 ## [0.21.1] — 2026-12-07
 
 Product gallery and cards: a segment bar instead of the counter, the photo itself opens the lightbox, thin shadows.

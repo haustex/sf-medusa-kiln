@@ -10,8 +10,8 @@ import { loadWishlist, toggleWishlist, useWishlistState } from "./store"
 /**
  * Heart toggle for a product (card corner, product photo). Renders unfilled in the static HTML, fills once the
  * shared wishlist state is loaded (modules/wishlist/store.ts). A button, never inside the card's link.
- * overlay: a solid heart over a card photo, no background or shadow: cardIconColor (theme.config.ts) when not saved,
- * the opposite tone when saved (white → ink by default); 44 px transparent target.
+ * overlay: over a card photo: a small glass-photo disc (36px, 32px from sm) with an ink outline heart, filled when
+ * saved; always visible, on light and dark photos alike. The button itself is a 44px transparent target around it.
  * photo: the product page gallery: a glass-photo disc (translucent white + blur) with an ink outline heart, filled when saved.
  * inline: a plain outlined button.
  */
@@ -25,7 +25,7 @@ export default function WishlistHeart({
   productId: string
   variantId?: string | null
   labels: { add: string; remove: string }
-  /** overlay: bare icon over a card photo; photo: frost disc over the gallery photo; inline: plain outlined button */
+  /** overlay: small glass disc over a card photo; photo: frost disc over the gallery photo; inline: plain outlined button */
   variant?: "overlay" | "photo" | "inline"
   className?: string
 }) {
@@ -56,11 +56,17 @@ export default function WishlistHeart({
       data-product-id={productId}
       className={cn(
         "inline-flex items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus",
-        variant === "overlay" ? cn("size-11", saved ? "k-card-icon-alt" : "k-card-icon") : variant === "photo" ? "glass-photo size-11" : "size-11 border border-foreground bg-surface hover:bg-default",
+        variant === "overlay" ? "group/ci size-11 focus-visible:ring-0" : variant === "photo" ? "glass-photo size-11" : "size-11 border border-foreground bg-surface hover:bg-default",
         className
       )}
     >
-      {variant === "overlay" ? <Heart {...ICON} size={22} strokeWidth={0} fill="currentColor" /> : <Heart {...ICON} fill={saved ? "currentColor" : "none"} />}
+      {variant === "overlay" ? (
+        <span className="glass-photo flex size-9 items-center justify-center rounded-full group-focus-visible/ci:outline-2 group-focus-visible/ci:outline-offset-2 group-focus-visible/ci:outline-focus sm:size-8">
+          <Heart {...ICON} size={18} fill={saved ? "currentColor" : "none"} />
+        </span>
+      ) : (
+        <Heart {...ICON} fill={saved ? "currentColor" : "none"} />
+      )}
     </button>
   )
 }

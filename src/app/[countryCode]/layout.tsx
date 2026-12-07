@@ -55,8 +55,6 @@ const themeVars = {
   "--k-radius-media": config.radius.media,
   "--k-radius-sheet": config.radius.sheet,
   "--k-frost-alpha": String(config.frost.alpha),
-  "--k-card-icon": config.cardIconColor === "dark" ? config.colors.ink : config.colors.background,
-  "--k-card-icon-alt": config.cardIconColor === "dark" ? config.colors.background : config.colors.ink,
   "--k-frost-blur": config.frost.blur,
   "--k-radius-button": config.buttons.radius,
 } as React.CSSProperties

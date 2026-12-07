@@ -49,6 +49,7 @@ export type ProductCardData = {
  *   top-left      category chip (+ sold-out / custom badges): small glass pills (22px high, 12px text)
  *   top-right     `action` slot: the wishlist heart (a button outside the link)
  *   bottom-right  `add` slot: the "+" add-to-cart / quick-view button
+ * Both controls are small glass discs with ink icons (always visible) inside a 44px target.
  * The photo has a thin resting shadow (--k-shadow-photo). On hover the photo lifts a little, with a firmer shadow, and shows the second photo (200ms, none with reduced motion: .k-card in
  * globals.css). Server component; the overlays are the only client parts and sit outside the link.
  */
@@ -111,8 +112,8 @@ export default function ProductCard({
       {/* Overlays sit in a square the size of the photo, so they stay on the photo whatever the text height */}
       {(action || add) && (
         <div aria-hidden={false} className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
-          {action && <div className="pointer-events-auto absolute right-stack-sm top-stack-sm">{action}</div>}
-          {add && <div className="pointer-events-auto absolute bottom-stack-sm right-stack-sm">{add}</div>}
+          {action && <div className="pointer-events-auto absolute right-0.5 top-0.5">{action}</div>}
+          {add && <div className="pointer-events-auto absolute bottom-0.5 right-0.5">{add}</div>}
         </div>
       )}
     </div>

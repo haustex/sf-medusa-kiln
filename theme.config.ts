@@ -236,9 +236,6 @@ const config = {
   /** Value props band on the home page: "soft" = a `soft` surface with ink text and `link` icons, "ink" = an ink band with white text */
   valueProps: { tone: "soft" as "soft" | "ink" },
 
-  /** Heart and "+" over a card photo: "light" = white icons with a soft dark shadow, "dark" = ink icons with a light one */
-  cardIconColor: "light" as "light" | "dark",
-
   radius: {
     /** buttons, inputs, chips */
     control: "0.5rem",
