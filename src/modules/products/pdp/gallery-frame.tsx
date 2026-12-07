@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@heroui/styles"
-import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Children, type ComponentType, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react"
 
 import { ICON } from "@modules/ds/icons"
@@ -16,8 +16,10 @@ export type GalleryLabels = {
   showPhoto: string
   prev: string
   next: string
-  /** "Enlarge photo" */
+  /** "Enlarge photo" (a single photo) */
   zoom: string
+  /** "Enlarge photo {n} of {total}" */
+  zoomN: string
   close: string
 }
 
@@ -26,9 +28,12 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 /**
  * Client shell of the product gallery. The rail (children, one photo per slide) is server-rendered and scrolls and
  * snaps on its own (CSS scroll-snap), so swiping works without JS. With JS: arrows, thumbnails, keyboard (← → Home
- * End), mouse drag, the counter and dots, and the lightbox (a click on the photo or the enlarge button; its code is
- * fetched on first use). ARIA: a region with roledescription "carousel", every slide a group "slide" named
- * "Photo n of m"; a polite status line announces the photo after a change.
+ * End), mouse drag, the segment bar over the photo's bottom edge, and the lightbox (its code is fetched on first use).
+ * Every photo is covered by a transparent button "Enlarge photo n of m" that opens the lightbox (click, tap, Enter,
+ * Space); only the shown photo's button is a tab stop, and the arrow keys move focus along with the photo. ARIA: a
+ * region with roledescription "carousel", every slide a group "slide" named "Photo n of m"; a polite status line
+ * announces the photo after a change. The segment bar is a pointer shortcut only (hidden from assistive tech, which
+ * has the thumbnails, the arrow keys and the status line).
  */
 export default function GalleryFrame({ thumbs, zoom, labels, overlay, className, children }: { thumbs: React.ReactNode[]; /** The photos at full size for the lightbox; [] = no lightbox (placeholder) */ zoom: React.ReactNode[]; labels: GalleryLabels; /** Controls over the top-right corner of the photo (wishlist heart, share) */ overlay?: React.ReactNode; className?: string; children: React.ReactNode }) {
   const slides = Children.toArray(children)
@@ -36,7 +41,7 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
   const many = count > 1
   const railRef = useRef<HTMLDivElement>(null)
   const thumbsRef = useRef<HTMLOListElement>(null)
-  const zoomRef = useRef<HTMLButtonElement>(null)
+  const photoRefs = useRef<(HTMLButtonElement | null)[]>([])
   const drag = useRef({ id: -1, x: 0, left: 0, moved: false })
   const shown = useRef(0)
   const [active, setActive] = useState(0)
@@ -45,7 +50,7 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
   const [Lightbox, setLightbox] = useState<ComponentType<LightboxProps> | null>(null)
   const photoN = (i: number) => labels.photoN.replace("{n}", String(i + 1)).replace("{total}", String(count))
 
-  // the rail's scroll position is the source of truth: thumbnails, dots and the counter follow it
+  // the rail's scroll position is the source of truth: thumbnails and the segment bar follow it
   useEffect(() => {
     const rail = railRef.current
     if (!rail || !many) return
@@ -75,13 +80,13 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
     strip.scrollTo({ top: item.offsetTop - (strip.clientHeight - item.offsetHeight) / 2, behavior: reduced() ? "auto" : "smooth" })
   }, [active])
 
-  // focus back to the enlarge button once the lightbox is gone (the dialog is unmounted before it can hand it back)
+  // focus back to the shown photo's button once the lightbox is gone (the dialog is unmounted before it can hand it back)
   const wasOpen = useRef(false)
   useEffect(() => {
     if (box !== null) wasOpen.current = true
     else if (wasOpen.current) {
       wasOpen.current = false
-      zoomRef.current?.focus({ preventScroll: true })
+      photoRefs.current[shown.current]?.focus({ preventScroll: true })
     }
   }, [box])
 
@@ -107,7 +112,10 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
     const to = e.key === "ArrowRight" ? active + 1 : e.key === "ArrowLeft" ? active - 1 : e.key === "Home" ? 0 : e.key === "End" ? count - 1 : null
     if (to === null) return
     e.preventDefault()
+    // focus travels with the photo, so Enter keeps opening the one that is shown
+    const onPhoto = photoRefs.current.includes(document.activeElement as HTMLButtonElement)
     go(to)
+    if (onPhoto) photoRefs.current[Math.max(0, Math.min(count - 1, to))]?.focus({ preventScroll: true })
   }
 
   // Mouse drag (touch swipes natively): follow the pointer with snapping off, then settle on the nearest photo
@@ -146,13 +154,13 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
     const timer = setTimeout(restore, 600)
     rail.addEventListener("scrollend", restore)
   }
-  const onClick = () => {
+  const onPhotoClick = (i: number) => {
     // the click that ends a drag is not a click on the photo
     if (drag.current.moved) {
       drag.current.moved = false
       return
     }
-    open(active)
+    open(i)
   }
 
   const disc = "glass-photo flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus"
@@ -163,10 +171,10 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
       {/* from sm the thumbnail strip takes a fixed 64px column on the left; it is absolutely placed, so its height follows the photo and nothing shifts */}
       <div className={cn("relative", many && "sm:pl-19")}>
         {many && (
-          <ol ref={thumbsRef} className="no-scrollbar absolute inset-y-0 left-0 hidden w-16 flex-col gap-stack-sm overflow-y-auto sm:flex" data-testid="gallery-thumbs">
+          <ol ref={thumbsRef} className="no-scrollbar absolute -inset-y-3 -left-3 hidden w-22 flex-col p-3 gap-stack-sm overflow-y-auto sm:flex" data-testid="gallery-thumbs">
             {thumbs.map((thumb, i) => (
               <li key={i} className="shrink-0">
-                <button type="button" onClick={() => go(i)} aria-label={labels.showPhoto.replace("{n}", String(i + 1))} aria-current={i === active ? "true" : undefined} className={cn("block w-full overflow-hidden rounded-control outline-2 -outline-offset-2 focus-visible:outline-[3px] focus-visible:outline-focus", i === active ? "outline-foreground" : "outline-transparent hover:opacity-80")}>
+                <button type="button" onClick={() => go(i)} aria-label={labels.showPhoto.replace("{n}", String(i + 1))} aria-current={i === active ? "true" : undefined} className={cn("block w-full overflow-hidden rounded-control shadow-photo outline-2 -outline-offset-2 focus-visible:outline-[3px] focus-visible:outline-focus", i === active ? "outline-foreground" : "outline-transparent hover:opacity-80")}>
                   {thumb}
                 </button>
               </li>
@@ -176,20 +184,30 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
         <div className="group/gal relative">
           <div
             ref={railRef}
-            tabIndex={many ? 0 : undefined}
-            aria-label={many ? labels.gallery : undefined}
-            role={many ? "group" : undefined}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            onClick={onClick}
-            className={cn("no-scrollbar -mx-container-x flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-0 sm:rounded-media [&_img]:pointer-events-none", zoom.length > 0 && "cursor-zoom-in")}
+            className="no-scrollbar -mx-container-x flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain shadow-photo select-none sm:mx-0 sm:rounded-media [&_img]:pointer-events-none"
             data-testid="gallery-rail"
           >
             {slides.map((slide, i) => (
-              <div key={i} role={many ? "group" : undefined} aria-roledescription={many ? "slide" : undefined} aria-label={many ? photoN(i) : undefined} className="w-full shrink-0 snap-center">
+              <div key={i} role={many ? "group" : undefined} aria-roledescription={many ? "slide" : undefined} aria-label={many ? photoN(i) : undefined} className="relative w-full shrink-0 snap-center">
                 {slide}
+                {zoom.length > 0 && (
+                  <button
+                    ref={(el) => {
+                      photoRefs.current[i] = el
+                    }}
+                    type="button"
+                    tabIndex={i === active ? 0 : -1}
+                    onClick={() => onPhotoClick(i)}
+                    aria-label={many ? labels.zoomN.replace("{n}", String(i + 1)).replace("{total}", String(count)) : labels.zoom}
+                    aria-haspopup="dialog"
+                    className="absolute inset-0 cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:rounded-media"
+                    data-testid="gallery-photo"
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -202,25 +220,18 @@ export default function GalleryFrame({ thumbs, zoom, labels, overlay, className,
               <button type="button" onClick={() => go(active + 1)} disabled={active === count - 1} aria-label={labels.next} className={cn(arrow, "right-3")}>
                 <ChevronRight {...ICON} />
               </button>
-              <p aria-hidden="true" className="glass-photo pointer-events-none absolute bottom-3 left-3 z-10 hidden h-8 items-center rounded-full px-3 text-xs tabular-nums sm:flex" data-testid="gallery-counter">
-                {active + 1} / {count}
-              </p>
+              {/* segment bar: thin flat segments in a glass pill (legible on any photo), the shown one longer and ink; 24px targets */}
+              <div aria-hidden="true" className="glass-photo absolute bottom-3 left-1/2 z-10 flex h-6 max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center rounded-full px-1.5" data-testid="gallery-segments">
+                {slides.map((_, i) => (
+                  <button key={i} type="button" tabIndex={-1} onClick={() => go(i)} data-active={i === active} className={cn("flex h-6 min-w-2 shrink items-center px-[3px] transition-[width] duration-200 motion-reduce:transition-none", i === active ? "w-9" : "w-5")}>
+                    <span className={cn("block h-[3px] w-full rounded-full transition-colors motion-reduce:transition-none", i === active ? "bg-foreground" : "bg-foreground/30")} />
+                  </button>
+                ))}
+              </div>
             </>
-          )}
-          {zoom.length > 0 && (
-            <button ref={zoomRef} type="button" onClick={() => open(active)} aria-label={labels.zoom} aria-haspopup="dialog" className={cn(disc, "absolute bottom-3 right-3 z-10 size-11 sm:size-10")} data-testid="gallery-zoom">
-              <Maximize2 {...ICON} size={18} />
-            </button>
           )}
         </div>
       </div>
-      {many && (
-        <ol className="flex justify-center gap-stack-sm sm:hidden" aria-hidden="true" data-testid="gallery-dots">
-          {slides.map((_, i) => (
-            <li key={i} className={cn("h-1.5 rounded-full bg-foreground transition-all motion-reduce:transition-none", i === active ? "w-5" : "w-1.5 opacity-30")} />
-          ))}
-        </ol>
-      )}
       <p role="status" className="sr-only">
         {announce}
       </p>

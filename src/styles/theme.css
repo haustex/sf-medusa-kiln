@@ -81,6 +81,8 @@
 
   /* Soft neutral shadows */
   --k-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.05);
+  /* Resting shadow of product photos (cards, PDP gallery + thumbnails) */
+  --k-shadow-photo: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.04);
   --k-shadow-lift: 0 2px 6px rgb(0 0 0 / 0.04), 0 14px 32px -12px rgb(0 0 0 / 0.16);
 
   /* Solid chips over photos */

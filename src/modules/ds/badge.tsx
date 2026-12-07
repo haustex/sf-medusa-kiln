@@ -24,7 +24,7 @@ export default function Badge({
 }: {
   children: React.ReactNode
   tone?: BadgeTone
-  size?: "sm" | "md"
+  size?: "xs" | "sm" | "md"
   /** Over a photo: glass-photo pill (Ink text), whatever the tone */
   overPhoto?: boolean
   className?: string
@@ -33,7 +33,7 @@ export default function Badge({
     <span
       className={cn(
         "inline-flex items-center rounded-full font-medium leading-none whitespace-nowrap",
-        size === "sm" ? "h-6 px-2.5 text-xs" : "h-7 px-3 text-sm",
+        size === "xs" ? "h-5.5 px-2 text-[12px]" : size === "sm" ? "h-6 px-2.5 text-xs" : "h-7 px-3 text-sm",
         overPhoto ? "chip-over-photo" : tones[tone],
         className
       )}

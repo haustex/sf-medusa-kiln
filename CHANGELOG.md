@@ -3,6 +3,23 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.21.1] — 2026-12-07
+
+Product gallery and cards: a segment bar instead of the counter, the photo itself opens the lightbox, thin shadows.
+
+### Changed
+- Gallery: the "1 / 5" counter and the phone dots are replaced by one segment bar centred over the photo's bottom
+  edge (phones and desktop): thin flat segments in a small glass pill, the shown one longer and ink, the others grey;
+  a click on a segment shows that photo (24px targets; hidden from assistive tech, which has the thumbnails, the
+  arrow keys and the status line).
+- Gallery: the "Enlarge photo" button is gone. Every photo is covered by a button named "Enlarge photo 1 of 5"
+  (`product.zoomPhotoN`) that opens the lightbox on click, tap, Enter or Space, with a zoom-in cursor. Only the shown
+  photo is a tab stop; ← → Home End move focus along with the photo, and focus returns to it when the lightbox closes.
+- A thin resting shadow (`--k-shadow-photo` in `theme.css`, utility `shadow-photo`) on the gallery photo, its
+  thumbnails and the photo of every product card; the card's hover lift keeps its firmer shadow. Not in the lightbox.
+- Product card chips (category, sold out, badges) are smaller: `Badge size="xs"`, 22px high, 12px text, 2px 8px
+  padding, still glass pills.
+
 ## [0.21.0] — 2026-12-07
 
 Product page: the gallery is a carousel with a full-screen lightbox, and the buy row is more compact.

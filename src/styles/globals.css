@@ -48,6 +48,7 @@
   /* buttons, chips, steppers (theme.config.ts buttons.radius; pill by default) */
   --radius-button: var(--k-radius-button, var(--radius));
   --shadow-soft: var(--k-shadow-soft);
+  --shadow-photo: var(--k-shadow-photo);
   --shadow-lift: var(--k-shadow-lift);
 
   /*
@@ -666,7 +667,7 @@ input[type="radio"] {
   }
 }
 
-/* Product card: gentle lift + soft neutral shadow + second photo, 200ms; nothing moves with reduced motion */
+/* Product card: thin resting shadow on the photo (shadow-photo on the card); on hover a gentle lift + firmer shadow + second photo, 200ms; nothing moves with reduced motion */
 .card-media {
   transition:
     transform 200ms ease-out,

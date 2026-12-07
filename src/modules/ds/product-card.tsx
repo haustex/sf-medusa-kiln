@@ -46,10 +46,10 @@ export type ProductCardData = {
 
 /**
  * Product card: a large 1:1 photo (radius media) with three overlays, and short text below (title, stars, price).
- *   top-left      category chip (+ sold-out / custom badges), solid white 90%, no blur
+ *   top-left      category chip (+ sold-out / custom badges): small glass pills (22px high, 12px text)
  *   top-right     `action` slot: the wishlist heart (a button outside the link)
  *   bottom-right  `add` slot: the "+" add-to-cart / quick-view button
- * On hover the photo lifts a little and shows the second photo (200ms, none with reduced motion: .k-card in
+ * The photo has a thin resting shadow (--k-shadow-photo). On hover the photo lifts a little, with a firmer shadow, and shows the second photo (200ms, none with reduced motion: .k-card in
  * globals.css). Server component; the overlays are the only client parts and sit outside the link.
  */
 export default function ProductCard({
@@ -79,7 +79,7 @@ export default function ProductCard({
         href={href}
         className="k-card group flex flex-col gap-stack-sm rounded-media outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <div className="card-media relative overflow-hidden rounded-media">
+        <div className="card-media relative overflow-hidden rounded-media shadow-photo">
           <ProductImage src={image} name={product.imageName ?? handle} alt={product.imageAlt || title} priority={priority} sizes={sizes} className={cn(soldOut && "opacity-60")} />
           {image2 && (
             <div className="card-media-alt absolute inset-0" aria-hidden="true">
@@ -89,7 +89,7 @@ export default function ProductCard({
           {chips.length > 0 && (
             <div className="absolute left-stack-sm top-stack-sm flex max-w-[calc(100%-4rem)] flex-wrap gap-stack-xs">
               {chips.map((label) => (
-                <Badge key={label} overPhoto className="max-w-full truncate">
+                <Badge key={label} size="xs" overPhoto className="max-w-full truncate">
                   {label}
                 </Badge>
               ))}

@@ -7,9 +7,10 @@ import GalleryFrame, { type GalleryLabels } from "./gallery-frame"
 
 /**
  * Product gallery, a carousel on CSS scroll-snap (gallery-frame.tsx): one big 1:1 photo per slide (swipe on phones,
- * full-bleed, dots below; from sm: drag / scroll, round glass arrows on hover, a vertical thumbnail strip on the left
- * and a "1 / 5" counter), the wishlist heart and share button (`action`) over the photo's top-right corner, and a
- * full-screen lightbox on click (gallery-lightbox.tsx, loaded on first use). Server-rendered images: the first one
+ * full-bleed; from sm: drag / scroll, round glass arrows on hover, a vertical thumbnail strip on the left), a segment
+ * bar over the photo's bottom edge, the wishlist heart and share button (`action`) over its top-right corner, and a
+ * full-screen lightbox on click / Enter (gallery-lightbox.tsx, loaded on first use). Photo and thumbnails carry the
+ * soft photo shadow (--k-shadow-photo). Server-rendered images: the first one
  * is the priority (LCP) photo with its preload, the rest are lazy. Photos are named {handle}-{n} in their URLs.
  * `images[].alt`: the photo's own text (medusa-image-alt); without one: "{title} (photo n of m)".
  */
