@@ -116,7 +116,8 @@ export default async function ProductTemplate({ product, region, countryCode }: 
   const materials = meta(product, "materials", lang)
   const care = meta(product, "care", lang)
   const faq = productFaq(product, t, lang)
-  const specs = specRows(product, t, lang, location)
+  // without the option rows: the chips above the price already show them (the Markdown twin of the page keeps them)
+  const specs = specRows(product, t, lang, location, { options: false })
   // Sold by quote (theme.config.ts product.quote): the quote button instead of the cart, and no Product item in the
   // structured data (an item without a price is invalid for Google); breadcrumbs and FAQ stay
   const byQuote = soldByQuote(product, countryCode)

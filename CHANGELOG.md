@@ -14,7 +14,8 @@ Product page: the buy row sits on the price line, and the description has its ow
 - The button reads "Add" / "Tambah" (`product.add`), without the price; its accessible name stays "Add to cart" /
   "Tambah ke keranjang" (`product.addToCart`). The phone sticky bar uses the same text.
 - Accordions: "Description" (the description only, open) and "Details" (the specification list only, closed), then
-  "Shipping & returns" and the rest as before.
+  "Shipping & returns" and the rest as before. The specification list no longer repeats the options (the chips show
+  them); the Markdown twin of the page keeps those rows.
 
 ### Removed
 - `product.addToCartPrice` from the dictionaries and the measured "· {price}" part of the button label.

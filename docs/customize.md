@@ -387,7 +387,7 @@ market's language wins, then the bare key.
 | Dimensions | `metadata.dimensions`, else `length × width × height` (cm) |
 | Material | `metadata.material` / `material_{lang}`, else Medusa's `material` field |
 | Finish | `metadata.finishing` / `finishing_{lang}` (or `finish`) |
-| Options | Product options with more than one value (titles translated by `product.optionTitles`) |
+| Options | Only in the Markdown twin of the page (`.md`), not in the accordion: product options with more than one value |
 | Weight | `weight` (g, shown in kg from 1000) |
 | Maker | The product's collection |
 | Made in | `metadata.origin`, else the collection's `metadata.location`, else `brand.location` |
