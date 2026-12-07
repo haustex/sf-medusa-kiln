@@ -3,6 +3,22 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.20.0] — 2026-12-07
+
+Product page: the buy row sits on the price line, and the description has its own accordion row.
+
+### Changed
+- Buy box order: title → option chips → one row with the price on the left and quantity + button on the right,
+  centred vertically. When the three do not fit (a Rupiah price on a 320–360px phone) quantity + button wrap under
+  the price and take the full width (`data-wrapped` on `[data-testid=buy-row]`); nothing overflows.
+- The button reads "Add" / "Tambah" (`product.add`), without the price; its accessible name stays "Add to cart" /
+  "Tambah ke keranjang" (`product.addToCart`). The phone sticky bar uses the same text.
+- Accordions: "Description" (the description only, open) and "Details" (the specification list only, closed), then
+  "Shipping & returns" and the rest as before.
+
+### Removed
+- `product.addToCartPrice` from the dictionaries and the measured "· {price}" part of the button label.
+
 ## [0.19.2] — 2026-12-06
 
 ### Fixed

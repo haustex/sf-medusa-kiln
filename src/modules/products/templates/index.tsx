@@ -66,7 +66,7 @@ const swatchImages = (product: HttpTypes.StoreProduct, o: { id: string; title: s
 
 /**
  * Product page: gallery (with the wishlist heart and the share button over the photo) | sticky info column (maker,
- * title, rating, buy box, the icon rows "shipping & policies", accordions), 50:50 from lg; then the reviews block
+ * title, rating, buy box (options, then price | quantity + Add), the icon rows "shipping & policies", accordions), 50:50 from lg; then the reviews block
  * (medusa-reviews-wishlist: summary, photos, cards, drawer, write) full width, and "More from {maker}" (the product's
  * collection, else its category). The breadcrumb above is optional (theme.config.ts breadcrumb.visible); without it
  * the label above the title carries the hierarchy (maker · category, as links). JSON-LD: Product (+ AggregateRating
@@ -110,7 +110,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
       })
     : null
 
-  // Shown once: the subtitle as the short paragraph above (when there is one), the description in "Details"
+  // Shown once: the subtitle as the short paragraph above (when there is one), the description in its own accordion row (open), the specification table in "Details" (closed)
   const description = product.description?.trim() || null
   const intro = product.subtitle?.trim() || null
   const materials = meta(product, "materials", lang)
@@ -163,18 +163,8 @@ export default async function ProductTemplate({ product, region, countryCode }: 
 
   type Row = { title: string; body: React.ReactNode; open?: boolean }
   const accordion = ([
-    description || specs.length
-      ? {
-          title: t.details,
-          body: (
-            <div className="flex flex-col gap-stack-md">
-              {description && <div className="whitespace-pre-line">{description}</div>}
-              <SpecList rows={specs} />
-            </div>
-          ),
-          open: true,
-        }
-      : null,
+    description ? { title: t.description, body: <div className="whitespace-pre-line">{description}</div>, open: true } : null,
+    specs.length ? { title: t.details, body: <SpecList rows={specs} /> } : null,
     materials || care ? { title: t.materialsCare, body: <div className="flex flex-col gap-stack-xs">{materials && <p>{materials}</p>}{care && <p>{care}</p>}</div> } : null,
     {
       title: t.shippingReturns,
@@ -262,7 +252,6 @@ export default async function ProductTemplate({ product, region, countryCode }: 
                 decrease: t.decrease,
                 increase: t.increase,
                 addToCart: t.addToCart,
-                addToCartPrice: t.addToCartPrice,
                 add: t.add,
                 adding: t.adding,
                 added: t.added,

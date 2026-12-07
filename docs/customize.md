@@ -377,7 +377,8 @@ opens in a new tab. `metadata: "key"` limits a row to products whose metadata ke
 
 ### Specifications ("Details")
 
-The "Details" accordion holds the description and a specification list built from the product and its metadata.
+The "Description" accordion (open) holds the product description; the "Details" accordion (closed) holds a
+specification list built from the product and its metadata.
 Every metadata key may carry a `_{lang}` twin for the other language (`material_en`, `finishing_id`, …); the
 market's language wins, then the bare key.
 

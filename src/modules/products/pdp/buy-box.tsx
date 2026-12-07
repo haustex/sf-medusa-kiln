@@ -26,9 +26,9 @@ export type BuyBoxLabels = {
   quantity: string
   decrease: string
   increase: string
+  /** The button's accessible name ("Add to cart") */
   addToCart: string
-  /** "Add to cart · {price}" */
-  addToCartPrice: string
+  /** The button's visible text ("Add") */
   add: string
   adding: string
   added: string
@@ -66,8 +66,9 @@ const sameOptions = (a: Record<string, string>, b: Record<string, string | undef
   Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v)
 
 /**
- * Product page price, option chips, quantity and add to cart, then the "shipping & policies" rows (availability,
- * delivery estimate, theme notes) with a line icon each. Without JavaScript the form posts to /cart/add (radios
+ * Product page option chips, then one buy row (price on the left, quantity + "Add" on the right, centred
+ * vertically; on a narrow phone where the three do not fit, quantity + button wrap under the price at full width),
+ * then the "shipping & policies" rows (availability, delivery estimate, theme notes) with a line icon each. Without JavaScript the form posts to /cart/add (radios
  * carry `options[...]`). On phones a frost bar with the price and the button sticks to the bottom once the main
  * button has scrolled out above (transform only, CLS 0).
  */
@@ -78,10 +79,9 @@ export default function BuyBox({ productId, title, countryCode, currency, option
   const [status, setStatus] = useState<"idle" | "adding" | "added" | "error">("idle")
   const [showBar, setShowBar] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  // the "· price" part of the button label and an invisible copy of the whole label, measured (see below)
-  const priceRef = useRef<HTMLSpanElement>(null)
-  const measureRef = useRef<HTMLSpanElement>(null)
+  // the buy row and its right-hand group (quantity + button), to tell when the group has wrapped under the price
+  const rowRef = useRef<HTMLDivElement>(null)
+  const buyRef = useRef<HTMLDivElement>(null)
 
   const variant = useMemo(() => variants.find((v) => sameOptions(v.options, selected)), [variants, selected])
 
@@ -139,32 +139,26 @@ export default function BuyBox({ productId, title, countryCode, currency, option
   }
 
   const availability = !variant ? t.unavailable : !variant.inStock ? t.soldOut : variant.low ? t.lowStock.replace("{n}", String(variant.low)) : t.shipsFrom
-  // The row is quantity + "Add to cart · price" at full width. The "· {price}" part is only shown when the whole
-  // label fits on one line in the button (measured on an invisible copy: a long Indonesian label with a Rupiah price
-  // does not fit next to the quantity control on a 320–390px phone, "Add to cart · $48" does). The price is always
-  // shown above the form, and in the sticky bar on phones. The toggle is done on the DOM (hidden attribute), not
-  // through state: no re-render of the form during hydration.
-  const [labelBefore = "", labelAfter = ""] = t.addToCartPrice.split("{price}")
-  const labelText = labelBefore.replace(/[\s·•:|–—-]+$/, "")
-  const labelSep = labelBefore.slice(labelText.length)
+  // The buy row: price left, quantity + "Add" right. It is a wrapping flex row, so the browser decides from the real
+  // widths (a Rupiah price on a 320–360px phone does not fit, "$48" does). Once the group has wrapped under the price
+  // it is stretched to the full width: flex-grow does not change where the line breaks, so this cannot oscillate
+  // (never change a min-width, padding or gap on `wrapped`: that moves the break and the two states chase each other).
+  // The toggle is done on the DOM (data attribute), not through state: no re-render of the form during hydration.
   const buttonLabel = status === "adding" ? t.adding : variant && !variant.inStock ? t.soldOut : null
-  const primary = cn(buttonVariants({ variant: "primary", size: "lg" }), "relative h-12 min-w-0 flex-1 max-sm:px-3 max-sm:text-sm max-[359px]:px-2.5")
+  const primary = cn(buttonVariants({ variant: "primary", size: "lg" }), "h-12 min-w-28 px-8 group-data-[wrapped=true]/buy:flex-1")
 
   useEffect(() => {
-    const button = buttonRef.current
-    const copy = measureRef.current
-    if (!button || !copy || !("ResizeObserver" in window)) return
+    const row = rowRef.current
+    const buy = buyRef.current
+    if (!row || !buy || !("ResizeObserver" in window)) return
     // ResizeObserver reports once right after observe(), so this also runs the first measurement
     const ro = new ResizeObserver(() => {
-      const cs = getComputedStyle(button)
-      const room = button.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
-      const fits = copy.offsetWidth <= room
-      if (priceRef.current) priceRef.current.hidden = !fits
-      button.dataset.priceFits = String(fits)
+      const first = row.firstElementChild as HTMLElement | null
+      row.dataset.wrapped = String(!first || first === buy || buy.offsetTop >= first.offsetTop + first.offsetHeight)
     })
-    ro.observe(button)
+    ro.observe(row)
     return () => ro.disconnect()
-  }, [price, labelText, buttonLabel])
+  }, [price, buttonLabel])
   // Option chips (pill, white, thin grey line; chosen = a 2px ink line drawn as border + inset shadow, so nothing moves)
   // and photo swatches (round, chosen = an ink ring outside)
   const chip = "flex h-12 min-w-12 cursor-pointer select-none items-center justify-center rounded-full border border-border bg-background px-5 text-sm text-foreground transition-colors hover:border-[color-mix(in_oklab,var(--border),var(--foreground)_30%)] peer-checked:border-foreground peer-checked:shadow-[inset_0_0_0_1px_var(--foreground)] peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2"
@@ -172,14 +166,6 @@ export default function BuyBox({ productId, title, countryCode, currency, option
 
   return (
     <>
-      {price && (
-        <p className="flex flex-wrap items-baseline gap-x-stack-sm type-price text-2xl tracking-tight" data-testid="product-price">
-          {varies && <span className="text-base text-muted">{t.from}</span>}
-          <span className="font-medium">{price}</span>
-          {onSale && <s className="text-base text-muted">{formatPrice(variant!.original!, currency)}</s>}
-        </p>
-      )}
-
       <form ref={formRef} method="post" action={actionUrl} onSubmit={submit} className="flex flex-col gap-stack-lg" {...{ toolname: "add_to_cart", tooldescription: "Add the selected product variant to the shopping cart" }}>
         <input type="hidden" name="product_id" value={productId} />
         {!options.length && variant && <input type="hidden" name="variant_id" value={variant.id} />}
@@ -221,47 +207,32 @@ export default function BuyBox({ productId, title, countryCode, currency, option
           </div>
         )}
 
-        <div className="flex gap-stack-sm">
-          <div className="glass flex h-12 shrink-0 items-center rounded-button hover:bg-(--k-glass-bg)">
-            <button type="button" aria-label={t.decrease} onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} className="flex size-11 items-center justify-center rounded-full outline-none max-[359px]:size-10 focus-visible:ring-2 focus-visible:ring-focus disabled:text-muted">
-              <Minus {...ICON} size={16} />
-            </button>
-            <label className="sr-only" htmlFor="pdp-qty">
-              {t.quantity}
-            </label>
-            <input id="pdp-qty" name="quantity" type="number" inputMode="numeric" min={1} max={MAX_QTY} value={qty} onChange={(e) => setQty(Math.min(MAX_QTY, Math.max(1, Number(e.target.value) || 1)))} className="w-8 appearance-none max-[359px]:w-7 bg-transparent text-center type-price outline-none [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-            <button type="button" aria-label={t.increase} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY} className="flex size-11 items-center justify-center rounded-full outline-none max-[359px]:size-10 focus-visible:ring-2 focus-visible:ring-focus disabled:text-muted">
-              <Plus {...ICON} size={16} />
+        {/* price | quantity + Add: one row, centred; without a price the group takes the row */}
+        <div ref={rowRef} className="group/buy flex flex-wrap items-center justify-between gap-x-stack-md gap-y-stack-sm" data-wrapped={price ? undefined : "true"} data-testid="buy-row">
+          {price && (
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-stack-sm type-price text-2xl tracking-tight" data-testid="product-price">
+              {varies && <span className="text-base text-muted">{t.from}</span>}
+              <span className="font-medium">{price}</span>
+              {onSale && <s className="text-base text-muted">{formatPrice(variant!.original!, currency)}</s>}
+            </p>
+          )}
+          <div ref={buyRef} className="flex gap-stack-sm group-data-[wrapped=true]/buy:grow">
+            <div className="glass flex h-12 shrink-0 items-center rounded-button hover:bg-(--k-glass-bg)">
+              <button type="button" aria-label={t.decrease} onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} className="flex size-11 items-center justify-center rounded-full outline-none max-[359px]:size-10 focus-visible:ring-2 focus-visible:ring-focus disabled:text-muted">
+                <Minus {...ICON} size={16} />
+              </button>
+              <label className="sr-only" htmlFor="pdp-qty">
+                {t.quantity}
+              </label>
+              <input id="pdp-qty" name="quantity" type="number" inputMode="numeric" min={1} max={MAX_QTY} value={qty} onChange={(e) => setQty(Math.min(MAX_QTY, Math.max(1, Number(e.target.value) || 1)))} className="w-8 appearance-none max-[359px]:w-7 bg-transparent text-center type-price outline-none [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
+              <button type="button" aria-label={t.increase} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY} className="flex size-11 items-center justify-center rounded-full outline-none max-[359px]:size-10 focus-visible:ring-2 focus-visible:ring-focus disabled:text-muted">
+                <Plus {...ICON} size={16} />
+              </button>
+            </div>
+            <button type="submit" disabled={!canBuy} aria-label={buttonLabel ? undefined : t.addToCart} className={primary} data-testid="add-product-button">
+              <span className="truncate">{buttonLabel ?? t.add}</span>
             </button>
           </div>
-          <button ref={buttonRef} type="submit" disabled={!canBuy} className={primary} data-testid="add-product-button">
-            <span className="truncate">
-              {buttonLabel ??
-                (price ? (
-                  <>
-                    {labelText}
-                    <span ref={priceRef} hidden>
-                      {labelSep}
-                      {price}
-                      {labelAfter}
-                    </span>
-                  </>
-                ) : (
-                  t.addToCart
-                ))}
-            </span>
-            {/* invisible copy of the full label, measured to decide whether the price part fits (see above); clipped so it never widens the page */}
-            {price && (
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                <span ref={measureRef} className="invisible absolute left-0 top-0 whitespace-nowrap">
-                  {labelText}
-                  {labelSep}
-                  {price}
-                  {labelAfter}
-                </span>
-              </span>
-            )}
-          </button>
         </div>
 
         <div role="status" aria-live="polite" className="min-h-0 text-sm empty:hidden">
@@ -303,8 +274,8 @@ export default function BuyBox({ productId, title, countryCode, currency, option
             {variant && options.length > 0 ? <p className="truncate text-sm text-muted">{Object.values(selected).join(" · ")}</p> : <p className="truncate text-sm text-muted">{title}</p>}
             {price && <p className="type-price text-lg font-medium">{price}</p>}
           </div>
-          <button type="button" onClick={() => submit()} disabled={!canBuy} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "h-12 px-8")}>
-            {status === "adding" ? t.adding : status === "added" ? t.added : variant && !variant.inStock ? t.soldOut : t.addToCart}
+          <button type="button" onClick={() => submit()} disabled={!canBuy} aria-label={status === "idle" && variant?.inStock ? t.addToCart : undefined} className={cn(buttonVariants({ variant: "primary", size: "lg" }), "h-12 px-8")}>
+            {status === "adding" ? t.adding : status === "added" ? t.added : variant && !variant.inStock ? t.soldOut : t.add}
           </button>
         </div>
       </div>
