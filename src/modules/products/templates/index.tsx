@@ -199,7 +199,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
             handle={product.handle ?? ""}
             alt={product.title ?? ""}
             action={overlay}
-            labels={{ gallery: fill(t.gallery, { title: product.title ?? "" }), photoN: t.photoN, showPhoto: t.showPhoto }}
+            labels={{ gallery: fill(t.gallery, { title: product.title ?? "" }), photoN: t.photoN, showPhoto: t.showPhoto, prev: t.prev, next: t.next, zoom: t.zoomPhoto, close: t.close }}
           />
 
           <div className="flex min-w-0 flex-col gap-stack-lg lg:sticky lg:top-36 lg:self-start">

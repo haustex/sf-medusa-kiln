@@ -3,6 +3,28 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.21.0] — 2026-12-07
+
+Product page: the gallery is a carousel with a full-screen lightbox, and the buy row is more compact.
+
+### Changed
+- Gallery (`gallery.tsx`, `gallery-frame.tsx`): a carousel on CSS scroll-snap, no library. Phones: full-bleed photo,
+  swipe, dots below (the active one stretched), no thumbnails. From `sm`: mouse drag / scroll, round glass arrows on
+  hover, a vertical thumbnail strip left of the photo (the active one outlined in ink) and a "1 / 5" counter. The
+  wishlist heart and share stay in the photo's top-right corner. Keyboard: ← → Home End on the focused rail, visible
+  focus. ARIA: `role="region"` with `aria-roledescription="carousel"`, slides named "Photo 1 of 5", a polite status
+  line. The first photo is still the preloaded LCP image, the rest are lazy; the thumbnail strip is absolutely placed
+  so nothing shifts (CLS 0); smooth scrolling and transitions are off with `prefers-reduced-motion`.
+- Buy row: quantity and "Add" are 40px high from `sm` and 44px on phones (touch target), 15px text, 20px button
+  padding, −/+ 32px wide (36px on phones). The price keeps its size and stays centred on the controls. The phone
+  sticky bar uses the same button size. A six-digit Rupiah price now fits on one row at 390px.
+
+### Added
+- Lightbox (`gallery-lightbox.tsx`, fetched on first use): a click / tap on the photo or the "Enlarge photo" button
+  opens the photos full screen on a native `<dialog>`. Swipe or ← → to change, pinch / double-tap / double-click /
+  ctrl + wheel to zoom (a zoomed photo pans), close with the button, Escape or a swipe down.
+- `product.zoomPhoto` in the dictionaries.
+
 ## [0.20.0] — 2026-12-07
 
 Product page: the buy row sits on the price line, and the description has its own accordion row.
