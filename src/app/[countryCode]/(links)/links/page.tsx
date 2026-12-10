@@ -2,6 +2,8 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getLinksPage, MAIN_HANDLE } from "@lib/data/links"
+import { JsonLd } from "@lib/seo/jsonld"
+import { linksJsonLd } from "@modules/links/jsonld"
 import { linksMetadata } from "@modules/links/metadata"
 import LinksTemplate from "@modules/links/template"
 
@@ -22,5 +24,10 @@ export default async function LinksPage(props: Props) {
   const { countryCode } = await props.params
   const page = await getLinksPage(countryCode, MAIN_HANDLE)
   if (!page) notFound()
-  return <LinksTemplate countryCode={countryCode} page={page} />
+  return (
+    <>
+      <JsonLd data={await linksJsonLd(countryCode, page)} />
+      <LinksTemplate countryCode={countryCode} page={page} />
+    </>
+  )
 }

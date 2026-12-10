@@ -4,10 +4,12 @@ import { notFound } from "next/navigation"
 import { marked } from "marked"
 
 import { productAlts } from "@lib/data/image-alt"
-import { getMaker, listMakerProducts } from "@lib/data/makers"
+import { getMaker, listMakerProducts, type Maker } from "@lib/data/makers"
 import { cardRating, getProductRatings } from "@lib/data/reviews"
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
-import { marketAlternates, marketPath } from "@lib/util/market"
+import { JsonLd } from "@lib/seo/jsonld"
+import { webPageSchema } from "@lib/seo/webpage"
+import { marketAlternates, marketPath, marketUrl } from "@lib/util/market"
 import { PRODUCT_CARD_FIELDS, toProductCard } from "@lib/util/product-card"
 import { getSiteOrigin } from "@lib/util/site"
 import { Breadcrumb, ButtonLink, Page, ProductGrid, Section, Stack } from "@modules/ds"
@@ -37,6 +39,30 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 /**
+ * WebPage + BreadcrumbList, and the maker as an Organization (a workshop or brand: a collection in Medusa) that the
+ * page is about. Only what the profile shows: name, description, cover, place, website.
+ */
+function makerJsonLd(maker: Maker, origin: string, countryCode: string, makersTitle: string) {
+  const path = `/makers/${maker.handle}`
+  const url = marketUrl(origin, countryCode, path)
+  const id = `${url}#maker`
+  return [
+    ...webPageSchema({ origin, countryCode, path, name: maker.name, description: maker.description, parents: [{ name: makersTitle, path: "/makers" }], mainEntityId: id }),
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": id,
+      name: maker.name,
+      url,
+      ...(maker.description ? { description: maker.description } : {}),
+      ...(maker.image ? { image: maker.image.startsWith("/") ? `${origin}${maker.image}` : maker.image } : {}),
+      ...(maker.location ? { location: { "@type": "Place", name: maker.location } } : {}),
+      ...(maker.website ? { sameAs: [maker.website] } : {}),
+    },
+  ]
+}
+
+/**
  * /makers/{handle}: the maker's profile: name, location, short description, cover (metadata.image), the story
  * (metadata.story, markdown) and the newest products with a link to the full collection listing.
  */
@@ -46,6 +72,7 @@ export default async function MakerPage(props: Props) {
   if (!maker) notFound()
   const t = getDictionary(countryCode)
   const href = (p: string) => marketPath(countryCode, p)
+  const origin = await getSiteOrigin()
   const { products, count } = await listMakerProducts(countryCode, maker.id, PRODUCTS, PRODUCT_CARD_FIELDS)
   const ratings = await getProductRatings(products.map((p) => p.id))
   const alts = await productAlts(countryCode, products.map((p) => p.id))
@@ -55,6 +82,7 @@ export default async function MakerPage(props: Props) {
 
   return (
     <Page data-testid="maker-page">
+      <JsonLd data={makerJsonLd(maker, origin, countryCode, t.makers.title)} />
       <Stack gap="section" className="content-container">
         <Stack gap="md" as="header">
           <Breadcrumb items={[{ label: t.product.home, href: href("/") }, { label: t.makers.title, href: href("/makers") }, { label: maker.name }]} label={t.listing.breadcrumb} />

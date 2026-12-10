@@ -2,6 +2,8 @@ import { Metadata } from "next"
 
 import { listMakers, listMakerProducts } from "@lib/data/makers"
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
+import { JsonLd } from "@lib/seo/jsonld"
+import { webPageSchema } from "@lib/seo/webpage"
 import { marketAlternates, marketPath } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import { Breadcrumb, Page, Stack } from "@modules/ds"
@@ -24,6 +26,7 @@ export default async function MakersPage(props: Props) {
   const { countryCode } = await props.params
   const t = getDictionary(countryCode)
   const href = (p: string) => marketPath(countryCode, p)
+  const origin = await getSiteOrigin()
   const makers = await listMakers(countryCode).catch(() => [])
   const products = await Promise.all(makers.map((m) => listMakerProducts(countryCode, m.id, 2, "id,thumbnail")))
   const cards = makers
@@ -32,6 +35,7 @@ export default async function MakersPage(props: Props) {
 
   return (
     <Page data-testid="makers-page">
+      <JsonLd data={webPageSchema({ origin, countryCode, path: "/makers", name: t.makers.title, description: t.makers.intro })} />
       <Stack gap="section" className="content-container">
         <Stack gap="md" as="header">
           <Breadcrumb items={[{ label: t.product.home, href: href("/") }, { label: t.makers.title }]} label={t.listing.breadcrumb} />

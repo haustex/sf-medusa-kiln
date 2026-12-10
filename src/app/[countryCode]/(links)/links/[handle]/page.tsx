@@ -3,6 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation"
 
 import { getLinksPage, isLinksHandle, linksPath, MAIN_HANDLE } from "@lib/data/links"
 import { marketPath } from "@lib/util/market"
+import { JsonLd } from "@lib/seo/jsonld"
+import { linksJsonLd } from "@modules/links/jsonld"
 import { linksMetadata } from "@modules/links/metadata"
 import LinksTemplate from "@modules/links/template"
 
@@ -24,5 +26,10 @@ export default async function LinksHandlePage(props: Props) {
   if (handle === MAIN_HANDLE) permanentRedirect(marketPath(countryCode, linksPath(MAIN_HANDLE)))
   const page = isLinksHandle(handle) ? await getLinksPage(countryCode, handle) : null
   if (!page) notFound()
-  return <LinksTemplate countryCode={countryCode} page={page} />
+  return (
+    <>
+      <JsonLd data={await linksJsonLd(countryCode, page)} />
+      <LinksTemplate countryCode={countryCode} page={page} />
+    </>
+  )
 }

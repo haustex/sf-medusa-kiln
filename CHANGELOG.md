@@ -3,6 +3,15 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.21.3] — 2026-12-10
+
+### Added
+- JSON-LD on the pages that had none: information pages without a `schema` in their front matter (policies, …),
+  `/makers`, `/makers/{handle}` and the link-in-bio pages now carry a `WebPage` and a `BreadcrumbList`
+  (`lib/seo/webpage.ts`), in both markets. A maker's profile also lists the maker as an `Organization` (name,
+  description, cover, place, website) that the page is about. Nothing visible changes; like every JSON-LD block it
+  is rendered only when `SITE_LIVE=true`.
+
 ## [0.21.2] — 2026-12-07
 
 ### Fixed

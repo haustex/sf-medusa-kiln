@@ -7,6 +7,7 @@ import { type ContentPage, getPage, listPageSlugs } from "@lib/content/pages"
 import { getDictionary } from "@lib/i18n/dictionaries"
 import { JsonLd } from "@lib/seo/jsonld"
 import { organizationSchema, websiteSchema } from "@lib/seo/organization"
+import { webPageSchema } from "@lib/seo/webpage"
 import { getMarket, marketAlternates, marketPath, marketUrl } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import { Breadcrumb, Page, Stack } from "@modules/ds"
@@ -27,9 +28,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 }
 
-/** AboutPage / ContactPage (front matter `schema`) about the Organization, which is listed with it */
+/**
+ * AboutPage / ContactPage (front matter `schema`) about the Organization, which is listed with it; every other page
+ * (policies, …) is a plain WebPage with its breadcrumb
+ */
 function pageJsonLd(page: ContentPage, origin: string, countryCode: string) {
-  if (!page.schema) return null
+  if (!page.schema) return webPageSchema({ origin, countryCode, path: `/${page.slug}`, name: page.title, description: page.description })
   const url = marketUrl(origin, countryCode, `/${page.slug}`)
   return [
     {
