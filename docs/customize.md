@@ -578,12 +578,14 @@ is a call-to-action button; links that start with `/` get the market prefix. Pla
 - `blogPath`: the journal's URL segment (`/blog`). Changing it also means renaming the folder
   `src/app/[countryCode]/(main)/blog` and the edge-cache rules in `next.config.js`.
 - `contact: { email, whatsapp }`: Organization `email`, contact links. Nothing here is secret.
-- `analytics: { umami: { websiteId, host, domains } }`: page views in your own Umami server (umami.is,
+- `analytics: { umami: { websiteId, host, domains, ipHeader } }`: page views in your own Umami server (umami.is,
   self-hosted). `websiteId` is the id Umami shows for the website, `host` the address of the server
   (`https://stats.example.com`); both filled in switches it on. `domains` (optional, your shop's hostname) keeps
   localhost and preview hosts out of the numbers. The browser never talks to the Umami host: the tracker is served
   from `/api/k/s.js` and posts to `/api/k/api/send` (`src/app/api/k`), which pass everything on, with the
-  visitor's address and User-Agent so countries and devices stay correct. A `defer` script, no cookies. Only when
+  visitor's address and User-Agent so countries and devices stay correct. The address comes from the one header
+  named in `ipHeader` (default `cf-connecting-ip`; see "Visit statistics" in the README when you do not use
+  Cloudflare), never from a raw `X-Forwarded-For`. A `defer` script, no cookies. Only when
   `SITE_LIVE=true`, and silent on checkout, account, order, transfer, review-link and tracking pages, whose URLs
   carry ids or tokens (`src/modules/analytics/umami.tsx`). Mention it on your privacy page
   (`content/pages/*/privacy.md`).

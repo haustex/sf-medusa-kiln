@@ -3,6 +3,15 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.22.1] — 2026-12-11
+
+### Changed
+- Umami proxy: the visitor's address is read from a single header, the new `analytics.umami.ipHeader` (default
+  `cf-connecting-ip`). The fallbacks to `X-Real-IP` and to the first entry of `X-Forwarded-For` are gone: that
+  entry is whatever the client sent, so it could be forged. When the header is missing, no address is passed on.
+  **Upgrading without Cloudflare:** set `ipHeader` to the header your reverse proxy sets (README, "Visit
+  statistics"); a config without the key passes no address on.
+
 ## [0.22.0] — 2026-12-11
 
 Visit statistics move from Metricool to a self-hosted Umami, served from the shop's own domain.

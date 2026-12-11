@@ -443,11 +443,14 @@ const config = {
    * Visit statistics with your own Umami server (umami.is, self-hosted), off until both `websiteId` and `host` are
    * filled in. `websiteId`: the id Umami shows for the website; `host`: the address of your Umami server
    * ("https://stats.example.com"); `domains`: optional, your shop's hostname(s), comma-separated: page views are
-   * only sent from there (not from localhost or a preview host). The tracker and its events go through this
+   * only sent from there (not from localhost or a preview host). `ipHeader`: the request header that holds the
+   * visitor's address, passed on to Umami for countries and visitor counts: "cf-connecting-ip" behind Cloudflare;
+   * without Cloudflare, the header your own reverse proxy sets (e.g. "x-real-ip"); when the header is missing no
+   * address is passed on. The tracker and its events go through this
    * storefront (/api/k/…), so the browser only talks to your own domain. Loaded only when SITE_LIVE is true and
    * silent on checkout, account, order, transfer, review-link and tracking pages. Say so on your privacy page.
    */
-  analytics: { umami: { websiteId: "" as string, host: "" as string, domains: "" as string } },
+  analytics: { umami: { websiteId: "" as string, host: "" as string, domains: "" as string, ipHeader: "cf-connecting-ip" as string } },
 }
 
 export type ThemeConfig = typeof config

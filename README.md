@@ -137,6 +137,23 @@ card, `/track` (Indonesian: `/lacak`) is a live tracking page and the account's 
 with their timeline and photos. Nothing to configure in the theme beyond `ZONE_RATE_PROXY_SECRET`; details in
 docs/customize.md "Shipping and tracking". `seed/enable-shipping.mjs` switches it on for the demo backend.
 
+## Visit statistics
+
+Optional: page views in your own [Umami](https://umami.is) server. Fill in `analytics.umami` in `theme.config.ts`
+(`websiteId`, `host`); the tracker and its events then go through the storefront (`/api/k/…`), so the browser only
+talks to your shop's domain. Details in [docs/customize.md](docs/customize.md).
+
+Because the storefront passes the events on, it also tells Umami the visitor's address (for countries and visitor
+counts). It reads that address from one request header, `analytics.umami.ipHeader`:
+
+- **Behind Cloudflare** (the default): `"cf-connecting-ip"`. Cloudflare sets it itself; nothing to do.
+- **Without Cloudflare**: set `ipHeader` to the header your own reverse proxy sets from the connection, e.g.
+  `"x-real-ip"` (Caddy: `header_up X-Real-IP {client_ip}`; nginx: `proxy_set_header X-Real-IP $remote_addr;`).
+  Use a header the proxy overwrites, not one it passes through from the client.
+
+A raw `X-Forwarded-For` is never used: its first entry is whatever the client sent. When the header is missing, no
+address is passed on and Umami records the storefront server's address instead.
+
 ## Folders
 
 ```
