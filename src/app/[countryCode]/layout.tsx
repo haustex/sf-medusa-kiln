@@ -8,7 +8,7 @@ import { brandShareImage, ogBase } from "@lib/og/share"
 import { MARKET_CODES, getMarket, isMarketCode } from "@lib/util/market"
 import { SITE_LIVE } from "@lib/util/site-live"
 import { analyticsExclude } from "@modules/analytics/exclude"
-import Metricool from "@modules/analytics/metricool"
+import Umami from "@modules/analytics/umami"
 import { inter } from "styles/fonts"
 import "styles/globals.css"
 import { sameAsUrls } from "@lib/social"
@@ -79,7 +79,7 @@ export default async function RootLayout(props: { children: React.ReactNode; par
       </head>
       <body className="bg-background text-foreground antialiased">
         <main className="relative">{props.children}</main>
-        {SITE_LIVE && config.analytics.metricool && <Metricool hash={config.analytics.metricool} exclude={analyticsExclude()} />}
+        {SITE_LIVE && config.analytics.umami.websiteId && config.analytics.umami.host && <Umami exclude={analyticsExclude()} />}
       </body>
     </html>
   )

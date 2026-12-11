@@ -3,6 +3,23 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.22.0] — 2026-12-11
+
+Visit statistics move from Metricool to a self-hosted Umami, served from the shop's own domain.
+
+### Added
+- `analytics.umami` in `theme.config.ts` (`websiteId`, `host`, optional `domains`; off by default): Umami page views
+  for every market. The tracker is a `defer` script at `/api/k/s.js` and posts to `/api/k/api/send`; both are route
+  handlers that pass the request on to your Umami server, so the page only talks to its own domain. The visitor's
+  address and User-Agent are passed along (Umami would otherwise record the storefront server for everyone), and
+  only events for your own website id are accepted. Only with `SITE_LIVE=true`; nothing is sent from checkout,
+  account, order, transfer, review-link and tracking pages, and their URLs are not reported as a referrer either.
+
+### Removed
+- `analytics.metricool` and `src/modules/analytics/metricool.tsx`. **Upgrading:** replace the key in your
+  `theme.config.ts` with `analytics: { umami: { websiteId: "", host: "", domains: "" } }` and update the tracker
+  named on your privacy page.
+
 ## [0.21.3] — 2026-12-10
 
 ### Added
