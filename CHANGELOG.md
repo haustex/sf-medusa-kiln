@@ -13,6 +13,7 @@ follow [Semantic Versioning](https://semver.org).
   `/id/checkout-link`).
   - The visitor's cart is replaced; the new cart carries `metadata.source = "checkout-link"` and
     `metadata.cart_origin`.
+  - Products sold by quote in that market (`product.quote`) and hidden products are never put in the cart.
   - Products that cannot be added and a refused coupon are named on the cart page (new dictionary keys
     `cart.linkItemsFailed`, `cart.linkCouponFailed`); with nothing wrong the visitor lands on the checkout.
   - `utm_*`, `fbclid` and `cart_origin` are passed on.

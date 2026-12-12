@@ -3,7 +3,9 @@
 // "cf-ipcountry" }` while it runs, and the seeded demo catalog.
 //   node scripts/e2e/checkout-link.mjs
 // STOREFRONT (http://localhost:9720), MEDUSA_BACKEND_URL (http://127.0.0.1:9710), MEDUSA_ADMIN_EMAIL / _PASSWORD,
-// OTHER_MARKET (a prefixed market, default "id"), RATE_MAX (the configured rateLimit.max, default 30).
+// OTHER_MARKET (a prefixed market, default "id"), RATE_MAX (the configured rateLimit.max, default 30),
+// QUOTE_METADATA (the key of theme.config.ts `product.quote.metadata`, when that is configured: adds the check that
+// a product sold by quote stays out of the cart).
 import assert from "node:assert/strict"
 
 const SF = (process.env.STOREFRONT || "http://localhost:9720").replace(/\/$/, "")
@@ -22,10 +24,11 @@ const admin = async (path, init = {}) => {
 }
 
 // ---- test data: two variants in stock, one sold out, one promotion
-const { variants } = await admin("/admin/product-variants?limit=50&fields=id,sku,title,manage_inventory,product.title,product.status,inventory_items.inventory_item_id")
+const { variants } = await admin("/admin/product-variants?limit=50&fields=id,sku,title,manage_inventory,product_id,product.title,product.status,inventory_items.inventory_item_id")
 const usable = variants.filter((v) => v.sku && v.product?.status === "published" && v.manage_inventory && v.inventory_items?.length === 1)
-assert.ok(usable.length >= 3, "the catalog needs three published variants with a SKU and managed stock")
-const [a, b, soldOut] = usable
+// one variant each of three different products
+const [a, b, soldOut] = usable.filter((v, i) => usable.findIndex((x) => x.product_id === v.product_id) === i)
+assert.ok(soldOut, "the catalog needs three published products with a SKU and managed stock")
 const itemId = soldOut.inventory_items[0].inventory_item_id
 const { inventory_item } = await admin(`/admin/inventory-items/${itemId}?fields=id,*location_levels`)
 const levels = inventory_item.location_levels.map((l) => ({ location_id: l.location_id, stocked_quantity: l.stocked_quantity }))
@@ -122,6 +125,25 @@ try {
     assert.match(html, /data-testid="cart-link-items-notice"/)
     assert.ok(html.includes("NO-SUCH-SKU"))
   })
+
+  if (process.env.QUOTE_METADATA) {
+    await step("a product sold by quote is not put in a cart", async () => {
+      const { variant } = await admin(`/admin/product-variants?id=${b.id}&fields=id,product_id,product.metadata`).then((r) => ({ variant: r.variants[0] }))
+      const before = variant.product.metadata ?? {}
+      const setMeta = (metadata) => admin(`/admin/products/${variant.product_id}`, { method: "POST", body: JSON.stringify({ metadata }) })
+      await setMeta({ ...before, [process.env.QUOTE_METADATA]: true })
+      try {
+        const v = visitor()
+        const r = await v.get(link(`${a.sku}:1,${b.sku}:1`))
+        assert.equal(r.location, "/cart")
+        const cart = await cartOf(v.cartId())
+        assert.deepEqual(cart.items.map((i) => i.variant_id), [a.id])
+        assert.ok(cart.metadata.kiln_checkout_link_notice.items[0].startsWith(b.product.title))
+      } finally {
+        await setMeta({ ...before, [process.env.QUOTE_METADATA]: null })
+      }
+    })
+  }
 
   await step("nothing can be added: an empty cart with the notice", async () => {
     const v = visitor()

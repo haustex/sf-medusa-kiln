@@ -6,7 +6,9 @@ import { cleanCoupon, cleanOrigin, parseProducts, rateLimit, trackingQuery, type
 import { sdk } from "@lib/config"
 import { getAuthHeaders } from "@lib/data/cookies"
 import { getRegion } from "@lib/data/regions"
+import { soldByQuote } from "@lib/quote"
 import { LINK_NOTICE_KEY, type LinkNotice } from "@lib/util/cart-notice"
+import { isHiddenProduct } from "@lib/util/hidden-products"
 import { ALWAYS_PREFIX, DEFAULT_MARKET, MARKET_CODES, MARKETS, marketPath } from "@lib/util/market"
 import { activateCart } from "@lib/util/server-cart"
 import { getRequestOrigin } from "@lib/util/site"
@@ -22,7 +24,7 @@ import { getRequestOrigin } from "@lib/util/site"
  * - The visitor's cart is replaced, not added to: a channel sends the whole cart every time. The old cart is left
  *   as it is in the backend; only the cookie points to the new one.
  * - Everything fine → the checkout. A product that could not be added (unknown, not sold in this market, out of
- *   stock) or a coupon that was refused → the cart page, which says so. No readable product at all → the cart
+ *   stock, sold by quote there: theme.config.ts `product.quote`) or a coupon that was refused → the cart page, which says so. No readable product at all → the cart
  *   page, and nothing is created.
  * - utm_*, fbclid and cart_origin are passed on to the page the visitor lands on; the cart's metadata keeps
  *   `source: "checkout-link"` and `cart_origin`.
@@ -56,21 +58,24 @@ async function findVariants(entries: LinkEntry[], regionId: string): Promise<Map
   return found
 }
 
-/** "Oak serving board (Small)" for the variants that could not be added; the id the link gave when the title is unknown */
-async function titlesOf(variants: Variant[], regionId: string): Promise<string[]> {
+type Product = Pick<HttpTypes.StoreProduct, "id" | "title" | "handle" | "metadata" | "categories">
+
+/** The products of the variants: their titles, and what decides whether they have a cart at all (lib/quote, hidden) */
+async function productsOf(variants: Variant[], regionId: string): Promise<Map<string, Product>> {
   const ids = Array.from(new Set(variants.map((v) => v.product_id).filter((id): id is string => !!id)))
-  const titles = new Map<string, string>()
-  if (ids.length) {
-    await sdk.client
-      .fetch<{ products: { id: string; title?: string | null }[] }>("/store/products", { method: "GET", query: { id: ids, region_id: regionId, fields: "id,title", limit: 100 }, cache: "no-store" })
-      .then((r) => r.products.forEach((p) => p.title && titles.set(p.id, p.title)))
-      .catch(() => undefined)
-  }
-  return variants.map((v) => {
-    const product = v.product_id ? titles.get(v.product_id) : undefined
-    const name = product && v.title && !/^default( variant)?$/i.test(v.title) ? `${product} (${v.title})` : product
-    return name || v.sku || v.id
-  })
+  const products = new Map<string, Product>()
+  if (!ids.length) return products
+  await sdk.client
+    .fetch<{ products: Product[] }>("/store/products", { method: "GET", query: { id: ids, region_id: regionId, fields: "id,title,handle,+metadata,categories.handle", limit: 100 }, cache: "no-store" })
+    .then((r) => r.products.forEach((p) => products.set(p.id, p)))
+    .catch(() => undefined)
+  return products
+}
+
+/** "Oak serving board (Small)"; the SKU when the product is unknown */
+function nameOf(variant: Variant, product: Product | undefined): string {
+  const title = product?.title
+  return (title && variant.title && !/^default( variant)?$/i.test(variant.title) ? `${title} (${variant.title})` : title) || variant.sku || variant.id
 }
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ countryCode: string }> }) {
@@ -104,6 +109,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ coun
   const cartOrigin = cleanOrigin(query.get("cart_origin"))
   const headers = { ...(await getAuthHeaders()) }
   const variants = await findVariants(entries, region.id)
+  const products = await productsOf(Array.from(variants.values()), region.id)
 
   let cart: HttpTypes.StoreCart
   try {
@@ -121,7 +127,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ coun
 
   // one after the other: the cart is locked while a line is added
   const failed: string[] = []
-  const notAdded: Variant[] = []
   let added = 0
   for (const entry of entries) {
     const variant = variants.get(entry.id)
@@ -129,14 +134,19 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ coun
       failed.push(entry.id)
       continue
     }
+    const product = variant.product_id ? products.get(variant.product_id) : undefined
+    // no cart for products sold by quote in this market (theme.config.ts product.quote) or kept off every public surface
+    if (!product || soldByQuote(product, market) || isHiddenProduct(product)) {
+      failed.push(product && !isHiddenProduct(product) ? nameOf(variant, product) : entry.id)
+      continue
+    }
     try {
       await sdk.store.cart.createLineItem(cart.id, { variant_id: variant.id, quantity: entry.quantity }, {}, headers)
       added += 1
     } catch {
-      notAdded.push(variant)
+      failed.push(nameOf(variant, product))
     }
   }
-  if (notAdded.length) failed.push(...(await titlesOf(notAdded, region.id)))
 
   let couponRefused: string | null = null
   if (coupon) {

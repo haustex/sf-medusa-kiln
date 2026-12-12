@@ -178,8 +178,8 @@ checkoutLink: { enabled: true, countryHeader: "", ipHeader: "cf-connecting-ip", 
   stays in the backend, only their cookie moves to the new one. New carts carry `metadata.source =
   "checkout-link"` and `metadata.cart_origin` (`facebook`, `instagram`, `meta_shops`, …), so you can tell them
   apart and clean abandoned ones up.
-- **When something cannot be done** (an unknown or sold-out product, a product not sold in this market, a refused
-  coupon), the rest is still added and the visitor lands on the cart page, which names what is missing. When
+- **When something cannot be done** (an unknown or sold-out product, a product not sold in this market or sold by
+  quote there, a refused coupon), the rest is still added and the visitor lands on the cart page, which names what is missing. When
   everything worked they land on the checkout. A link without readable products goes to the cart and creates
   nothing.
 - `utm_*`, `fbclid` and `cart_origin` are passed on to the page the visitor lands on.
