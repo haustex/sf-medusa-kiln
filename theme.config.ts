@@ -194,9 +194,12 @@ const config = {
     } satisfies Record<string, MarketConfig>,
     /**
      * A small dismissible pill on market `on` pointing visitors to market `to` ("Shopping from the US? → Go to
-     * the US store"), with no geo-IP: everyone sees it once until closed. Wording: dictionary `marketBanner`.
+     * the US store"): everyone sees it once until closed. Wording: dictionary `marketBanner`. With `countryHeader`
+     * (a request header holding the visitor's ISO country, "cf-ipcountry" behind Cloudflare) only visitors in the
+     * country of market `to` see it; the banner asks /api/market-suggest after the page has loaded, so pages stay
+     * static. It stays a suggestion: nobody is redirected.
      */
-    suggest: null as null | { on: string; to: string },
+    suggest: null as null | { on: string; to: string; countryHeader?: string },
     /**
      * Root-level paths served outside the markets: no prefix, no rewrite, no 308 (machine endpoints such as an
      * agent/commerce API at `/ucp`, or `/buy` links). Paths with a dot (files, feeds, images) already pass through.

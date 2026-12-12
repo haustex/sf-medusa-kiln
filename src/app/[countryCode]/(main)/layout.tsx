@@ -41,7 +41,7 @@ export default async function PageLayout(props: { children: React.ReactNode; par
       <div className="min-h-[calc(100svh-7rem)]">{props.children}</div>
       <Footer countryCode={countryCode} />
       {suggest && banner && suggest.on.toLowerCase() === countryCode.toLowerCase() && (
-        <MarketBanner href={marketPath(suggest.to, "/") || "/"} lang={getMarket(suggest.to).htmlLang} text={banner.text} cta={banner.cta} closeLabel={banner.close} />
+        <MarketBanner href={marketPath(suggest.to, "/") || "/"} lang={getMarket(suggest.to).htmlLang} text={banner.text} cta={banner.cta} closeLabel={banner.close} byCountry={!!suggest.countryHeader} />
       )}
       <AiChat countryCode={countryCode} />
     </>

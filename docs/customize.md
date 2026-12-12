@@ -101,6 +101,10 @@ markets: {
   pointing to market `to` ("Shopping from the US? → Go to the US store"), in the language of `to`. Still no
   geo-IP: everyone sees it once, closing it is remembered in `localStorage`. Wording: dictionary key
   `marketBanner`. Default `null` (no pill).
+  Add `countryHeader` (`suggest: { on: "id", to: "us", countryHeader: "cf-ipcountry" }`) to show the pill only to
+  visitors in the country of market `to`: the request header your CDN or proxy fills with the visitor's ISO country
+  (Cloudflare: `cf-ipcountry`). The pill asks `/api/market-suggest` once per tab after the page has loaded, so
+  pages stay static, and it remains a suggestion: no page ever redirects by country.
 - `passthrough: ["/ucp", "/buy"]`: root-level paths the proxy leaves alone — no market prefix, no rewrite, no
   308 — for machine endpoints you add under `src/app/` (an agent/commerce API, deep links). Paths with a dot
   (files, feeds, images) already pass. Default `[]`.

@@ -3,6 +3,15 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.23.1] — 2026-12-12
+
+### Added
+- `markets.suggest.countryHeader` (optional): the market banner ("Shopping from the US? Go to the US store") is shown
+  only to visitors in the country of the market it points to. The banner asks the new `/api/market-suggest` after
+  the page has loaded (once per tab), so pages stay static; no answer means no banner. Without the key nothing
+  changes: every visitor of market `on` sees the banner until they close it. Still only a suggestion, never a
+  redirect.
+
 ## [0.23.0] — 2026-12-12
 
 ### Added
