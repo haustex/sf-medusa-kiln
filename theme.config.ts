@@ -451,6 +451,23 @@ const config = {
    * silent on checkout, account, order, transfer, review-link and tracking pages. Say so on your privacy page.
    */
   analytics: { umami: { websiteId: "" as string, host: "" as string, domains: "" as string, ipHeader: "cf-connecting-ip" as string } },
+
+  /**
+   * The checkout link, off by default: `/checkout-link?products=SKU1:2,SKU2:1&coupon=CODE` puts those products in
+   * a new cart, applies the coupon and opens the checkout. It is the "checkout URL" Meta asks for (Facebook and
+   * Instagram shops with checkout on your website) and works for any channel that can build such a link. A product
+   * id is a variant's SKU or a variant id, the same ids medusa-product-feeds writes into a feed. The market is the
+   * one in the address: `/checkout-link` is the default market, `/id/checkout-link` the market `id`.
+   *
+   * `countryHeader`: a request header with the visitor's ISO country ("cf-ipcountry" behind Cloudflare). When set,
+   * the default market's `/checkout-link` sends a visitor from another market's country to that market's
+   * `/checkout-link`, parameters included, so one address can be registered for every country. Only this route
+   * reads it; no other page redirects by country. Leave it empty unless your proxy sets the header itself (a
+   * header a visitor could send would let them pick the market, nothing worse).
+   * `rateLimit`: at most `max` requests per `windowSeconds` for one visitor address (`ipHeader`, as in
+   * `analytics.umami`); `max: 0` switches it off. Counted per server process.
+   */
+  checkoutLink: { enabled: false as boolean, countryHeader: "" as string, ipHeader: "cf-connecting-ip" as string, rateLimit: { max: 30, windowSeconds: 60 } },
 }
 
 export type ThemeConfig = typeof config

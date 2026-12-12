@@ -3,6 +3,31 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.23.0] — 2026-12-12
+
+### Added
+- **Checkout link**, off by default (`checkoutLink` in `theme.config.ts`): `GET /checkout-link?products=SKU1:2,SKU2:1&coupon=CODE`
+  fills a new cart, applies the coupon and opens the checkout. It is the "checkout URL" of Meta's shops (Facebook,
+  Instagram) and works for any channel that can build such a link. Product ids are variant SKUs or variant ids, the
+  ids medusa-product-feeds writes into a feed; the market is the one in the address (`/checkout-link`,
+  `/id/checkout-link`).
+  - The visitor's cart is replaced; the new cart carries `metadata.source = "checkout-link"` and
+    `metadata.cart_origin`.
+  - Products that cannot be added and a refused coupon are named on the cart page (new dictionary keys
+    `cart.linkItemsFailed`, `cart.linkCouponFailed`); with nothing wrong the visitor lands on the checkout.
+  - `utm_*`, `fbclid` and `cart_origin` are passed on.
+  - `checkoutLink.countryHeader` (empty by default): on the default market's unprefixed `/checkout-link` only, a
+    visitor from another market's country is sent to that market's `/checkout-link`. No other page reads it.
+  - `checkoutLink.rateLimit` (30 requests per 60 seconds per visitor address, `checkoutLink.ipHeader`), answered
+    with `429`.
+  - `noindex`, `no-store`, disallowed in `robots.txt`. Needs Medusa 2.11.2+ (`/store/product-variants`).
+- `pnpm test`: unit tests without a framework (`node --test scripts/test/*.test.mjs`), starting with the checkout
+  link's parameter reading and rate limit. `scripts/e2e/checkout-link.mjs` checks the route end to end against a
+  local backend.
+
+**Upgrading:** add `checkoutLink: { enabled: false, countryHeader: "", ipHeader: "cf-connecting-ip", rateLimit: { max: 30, windowSeconds: 60 } }`
+to your `theme.config.ts` (the route reads it).
+
 ## [0.22.1] — 2026-12-11
 
 ### Changed

@@ -94,7 +94,7 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
-const DYNAMIC_PREFIXES = ["/cart", "/checkout", "/account", "/order", "/track", "/verify-account", "/wishlist", "/review"]
+const DYNAMIC_PREFIXES = ["/cart", "/checkout", "/checkout-link", "/account", "/order", "/track", "/verify-account", "/wishlist", "/review"]
 
 /** A per-visitor page (cart, account, review link …), with or without the market prefix */
 function isPerVisitor(path: string) {

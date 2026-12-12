@@ -127,6 +127,12 @@ frame, headless Chrome drops an instantaneous click. `KILN_E2E_DEBUG_CLICK=1` lo
 Without a system Chrome, run it through whatever launcher sets `PUPPETEER_CACHE_DIR` (and `LD_LIBRARY_PATH`)
 for that puppeteer install: `<launcher> node ~/themes/kiln/scripts/e2e/checkout-stripe.mjs …`.
 
+The checkout link (`/checkout-link`, README "Checkout link"): `pnpm test` covers reading the parameters and the rate
+limit; `node scripts/e2e/checkout-link.mjs` runs the route end to end (products, variant ids, cart replaced, sold-out
+and unknown products, coupons, the second market, the country header, the rate limit). It creates carts and a
+promotion and changes stock, so it only runs against a local backend, with `checkoutLink: { enabled: true,
+countryHeader: "cf-ipcountry", … }` set in `theme.config.ts` while it runs.
+
 ## Optional integrations off
 
 Reviews, wishlist, blog and Meilisearch search are optional: the theme probes one store route of each

@@ -1,6 +1,6 @@
 {
   "name": "kiln",
-  "version": "0.22.1",
+  "version": "0.23.0",
   "private": true,
   "license": "MIT",
   "description": "Kiln: an open-source Medusa storefront theme (Next.js 16, Tailwind v4, HeroUI v3)",
@@ -14,6 +14,7 @@
     "start": "next start -p 9720 -H localhost",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/test/*.test.mjs",
     "check:overflow": "node scripts/e2e/check-overflow.mjs",
     "check:a11y": "node scripts/e2e/check-a11y.mjs",
     "check:hreflang": "node scripts/seo/check-hreflang.mjs"

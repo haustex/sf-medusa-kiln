@@ -154,6 +154,42 @@ counts). It reads that address from one request header, `analytics.umami.ipHeade
 A raw `X-Forwarded-For` is never used: its first entry is whatever the client sent. When the header is missing, no
 address is passed on and Umami records the storefront server's address instead.
 
+## Checkout link (Meta shops and other channels)
+
+Optional, off by default: `/checkout-link?products=SKU1:2,SKU2:1&coupon=CODE` puts those products in a new cart,
+applies the coupon and opens the checkout. This is the "checkout URL" Meta asks for when a Facebook or Instagram
+shop checks out on your website; any channel that can build such a link can use it.
+
+```ts
+// theme.config.ts
+checkoutLink: { enabled: true, countryHeader: "", ipHeader: "cf-connecting-ip", rateLimit: { max: 30, windowSeconds: 60 } },
+```
+
+- **Product ids** are variant SKUs, or variant ids (`variant_…`) for variants without one: the ids
+  [medusa-product-feeds](https://github.com/haustex/cm-medusa-product-feeds) writes into a catalog feed. An id may
+  not contain a comma. Needs Medusa 2.11.2 or newer (the Store API's `/store/product-variants`).
+- **The market is in the address:** `/checkout-link` is the default market, `/id/checkout-link` the market `id`.
+  Register the address of the market the channel sells in.
+- **One address for every country** (`countryHeader`): a channel may accept a single URL and send no country.
+  With `countryHeader: "cf-ipcountry"` (Cloudflare), the default market's `/checkout-link` sends a visitor whose
+  country is another market's code to that market's `/checkout-link`, parameters included. Only this route reads
+  the header; no other page redirects by country. Use a header your proxy sets itself.
+- **The cart is replaced**, not added to: a channel sends the whole cart each time. The visitor's previous cart
+  stays in the backend, only their cookie moves to the new one. New carts carry `metadata.source =
+  "checkout-link"` and `metadata.cart_origin` (`facebook`, `instagram`, `meta_shops`, …), so you can tell them
+  apart and clean abandoned ones up.
+- **When something cannot be done** (an unknown or sold-out product, a product not sold in this market, a refused
+  coupon), the rest is still added and the visitor lands on the cart page, which names what is missing. When
+  everything worked they land on the checkout. A link without readable products goes to the cart and creates
+  nothing.
+- `utm_*`, `fbclid` and `cart_origin` are passed on to the page the visitor lands on.
+- **Rate limit:** `rateLimit.max` requests per `windowSeconds` for one visitor address (`ipHeader`, as for visit
+  statistics), then `429`; `max: 0` switches it off. It is counted in memory per server process.
+- The address is `noindex`, never cached, and disallowed in `robots.txt`.
+
+In Meta Commerce Manager, enter `https://your-shop.example/checkout-link` as the shop's checkout URL and run Meta's
+validation there. Try it yourself first: `https://your-shop.example/checkout-link?products=<SKU>%3A2&coupon=<CODE>`.
+
 ## Folders
 
 ```
@@ -179,7 +215,7 @@ backend as they are) and a Google Merchant feed. The journal and the account's r
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the local setup, the demo content, the Stripe test setup, how to
 test the storefront with the optional integrations switched off, and the checks before a commit
-(`pnpm typecheck`, `pnpm lint`).
+(`pnpm typecheck`, `pnpm lint`, `pnpm test`).
 
 ## Docker or Vercel
 

@@ -111,6 +111,27 @@ Stripe di backend (`medusa-config.ts`):
 Aktifkan provider di region lewat Admin → Settings → Regions, isi publishable key di `NEXT_PUBLIC_STRIPE_KEY`,
 dan arahkan webhook Stripe ke `<backend>/hooks/payment/stripe_stripe`.
 
+## Link checkout (toko Meta dan channel lain)
+
+Opsional, mati secara default: `/checkout-link?products=SKU1:2,SKU2:1&coupon=KODE` mengisi keranjang baru dengan
+produk itu, memasang kode promo, lalu membuka checkout. Ini "checkout URL" yang diminta Meta untuk toko Facebook
+dan Instagram yang checkout-nya di website; channel lain yang bisa membuat link seperti ini juga bisa memakainya.
+Nyalakan di `theme.config.ts`: `checkoutLink: { enabled: true, … }`.
+
+- **Id produk** = SKU varian, atau id varian (`variant_…`) kalau tidak punya SKU: id yang sama dengan yang ditulis
+  [medusa-product-feeds](https://github.com/haustex/cm-medusa-product-feeds) ke feed katalog. Butuh Medusa 2.11.2+.
+- **Market ada di alamatnya:** `/checkout-link` = market default, `/id/checkout-link` = market `id`.
+- **Satu alamat untuk semua negara** (`countryHeader`, misalnya `"cf-ipcountry"` di belakang Cloudflare): pengunjung
+  dari negara market lain diteruskan ke `/checkout-link` market itu beserta semua parameternya. Hanya route ini
+  yang membaca header tersebut; halaman lain tidak pernah redirect berdasarkan negara.
+- **Keranjang diganti**, bukan ditambah. Keranjang lama tetap ada di backend; keranjang baru diberi
+  `metadata.source = "checkout-link"` dan `metadata.cart_origin`.
+- **Kalau ada yang gagal** (produk tidak dikenal, stok habis, kode promo ditolak), sisanya tetap masuk dan
+  pengunjung mendarat di halaman keranjang yang menyebutkan apa yang kurang. Kalau semua berhasil: langsung checkout.
+- `utm_*`, `fbclid` dan `cart_origin` diteruskan; ada batas permintaan per alamat pengunjung (`rateLimit`).
+
+Penjelasan lengkap ada di [README.md](README.md#checkout-link-meta-shops-and-other-channels).
+
 ## Folder
 
 ```
@@ -136,7 +157,7 @@ oleh backend), dan feed Google Merchant. Jurnal dan tab ulasan di akun butuh plu
 
 [CONTRIBUTING.md](CONTRIBUTING.md) (bahasa Inggris) menjelaskan setup lokal, konten demo, pengujian Stripe, cara
 menguji storefront dengan integrasi opsional dimatikan, dan pemeriksaan sebelum commit (`pnpm typecheck`,
-`pnpm lint`).
+`pnpm lint`, `pnpm test`).
 
 ## Docker atau Vercel
 

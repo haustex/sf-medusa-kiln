@@ -3,7 +3,7 @@ import { HttpTypes } from "@medusajs/types"
 import { listCartOptions } from "@lib/data/cart"
 import { productAlts } from "@lib/data/image-alt"
 import { getDictionary } from "@lib/i18n/dictionaries"
-import { removedItems } from "@lib/util/cart-notice"
+import { linkNotice, removedItems } from "@lib/util/cart-notice"
 import { marketPath } from "@lib/util/market"
 import CartLine from "@modules/cart/components/cart-line"
 import { toCartLine } from "@modules/cart/components/cart-line/data"
@@ -25,6 +25,8 @@ export default async function CartTemplate({ cart, customer, countryCode }: { ca
   const items = [...(cart?.items ?? [])].sort((a, b) => ((a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1)).map((i) => toCartLine(i, alts))
   const count = items.reduce((n, i) => n + i.quantity, 0)
   const removed = removedItems(cart)
+  // what the checkout link (/checkout-link) could not add or apply
+  const link = linkNotice(cart)
   const lineLabels = { quantity: t.quantity, decrease: dict.product.decrease, increase: dict.product.increase, remove: t.remove, each: t.each, removeFailed: t.removeFailed, updateFailed: t.updateFailed }
 
   return (
@@ -36,6 +38,8 @@ export default async function CartTemplate({ cart, customer, countryCode }: { ca
         </h1>
 
         {removed.length > 0 && <RemovedNotice titles={removed} message={t.removedUnavailable} />}
+        {link && link.items.length > 0 && <RemovedNotice titles={link.items} message={t.linkItemsFailed} testId="cart-link-items-notice" />}
+        {link?.coupon && <RemovedNotice titles={[]} message={t.linkCouponFailed.replace("{code}", link.coupon)} testId="cart-link-coupon-notice" />}
 
         {cart && items.length ? (
           <div className="grid items-start gap-section lg:grid-cols-[minmax(0,1fr)_380px]">

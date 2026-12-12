@@ -1,6 +1,6 @@
 "use server"
 import { marketPath } from "@lib/util/market"
-import { REMOVED_ITEMS_KEY } from "@lib/util/cart-notice"
+import { LINK_NOTICE_KEY, REMOVED_ITEMS_KEY } from "@lib/util/cart-notice"
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
@@ -55,13 +55,13 @@ export async function retrieveCart(cartId?: string, fields?: string, opts?: { fr
     .catch(() => null)
 }
 
-/** Clears the "no longer available" notice once it was shown */
+/** Clears the cart page's one-time notices ("no longer available", what the checkout link could not do) once shown */
 export async function dismissRemovedItems() {
   const cart = await retrieveCart(undefined, "id,+metadata", { fresh: true })
-  if (!cart?.metadata || !(REMOVED_ITEMS_KEY in cart.metadata)) return
-  const { [REMOVED_ITEMS_KEY]: _removed, ...rest } = cart.metadata as Record<string, unknown>
+  if (!cart?.metadata || !(cart.metadata[REMOVED_ITEMS_KEY] || cart.metadata[LINK_NOTICE_KEY])) return
+  const { [REMOVED_ITEMS_KEY]: _removed, [LINK_NOTICE_KEY]: _link, ...rest } = cart.metadata as Record<string, unknown>
   await sdk.store.cart
-    .update(cart.id, { metadata: { ...rest, [REMOVED_ITEMS_KEY]: "" } }, {}, await getAuthHeaders())
+    .update(cart.id, { metadata: { ...rest, [REMOVED_ITEMS_KEY]: "", [LINK_NOTICE_KEY]: "" } }, {}, await getAuthHeaders())
     .then(async () => revalidateTag(await getCacheTag("carts"), { expire: 0 }))
     .catch((e) => console.error("[cart] dismiss removed-items notice failed:", e?.message ?? e))
 }
