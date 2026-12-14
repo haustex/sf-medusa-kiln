@@ -104,9 +104,13 @@ export const buildProductStructuredData = ({
     hasVariant: variants.map((variant) => {
       const variantUrl = `${productUrl}?v_id=${variant.id}`
       const size = (variant.options ?? []).find((value) => /size|ukuran/i.test(optionTitles.get(value.option_id ?? "") ?? ""))
+      // Google's merchant listings read every variant as a product of its own and report one without a description:
+      // the variant's option values ("Ukuran: 20 cm"), then the product's text
+      const chosen = (variant.options ?? []).map((value) => [optionTitles.get(value.option_id ?? ""), value.value].filter(Boolean).join(": ")).filter(Boolean).join(", ")
       return {
         "@type": "Product",
         name: `${product.title} - ${variant.title}`,
+        description: chosen && product.description ? `${chosen}. ${description}` : description,
         sku: variant.sku || undefined,
         image: variant.images?.[0]?.url ? described(variant.images[0].url) : images[0],
         ...weight(variant),

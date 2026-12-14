@@ -3,6 +3,13 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.23.2] — 2026-12-14
+
+### Fixed
+- Product JSON-LD: every variant of a `ProductGroup` now has a `description` (its option values, then the product's
+  description). Search Console reported "description" missing in merchant listings for products with several
+  variants; products with one variant already had it.
+
 ## [0.23.1] — 2026-12-12
 
 ### Added
