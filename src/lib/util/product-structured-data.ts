@@ -15,8 +15,8 @@ export const getPricedVariants = (product: HttpTypes.StoreProduct) =>
 
 /**
  * Product (one variant) or ProductGroup (several) with an Offer per variant.
- * `offerExtras` adds per-variant shipping details and the return policy
- * (lib/seo/commerce.ts), so the published shipping price matches checkout.
+ * `offerExtras` adds per-variant properties to the Offer: the shipping details of lib/data/shipping-rates.ts
+ * (variantShippingDetails), so the published shipping price is the one checkout charges.
  */
 export const buildProductStructuredData = ({
   product,

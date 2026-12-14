@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org).
 
 ## [0.23.2] — 2026-12-14
 
+### Added
+- `product.shippingSchema` (optional): `shippingDetails` on every Offer of the product's structured data, for the
+  markets you list. The price is what checkout charges to ship one unit of the variant, asked from
+  medusa-fulfillment-zone-rate 0.3.6+ (`/store/zone-rate/item-rates`), one entry per service, with your handling
+  days and the service's delivery estimate. Only services with one price for the whole country are published (a
+  service priced by province has no single true number); a variant the plugin cannot price, an older plugin or no
+  plugin means no shipping in the markup. Default `null`.
+
 ### Fixed
 - Product JSON-LD: every variant of a `ProductGroup` now has a `description` (its option values, then the product's
   description). Search Console reported "description" missing in merchant listings for products with several

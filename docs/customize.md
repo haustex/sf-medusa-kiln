@@ -430,6 +430,22 @@ message to `contact.whatsapp` (`product.quoteWhatsapp`, with `{brand}`, `{title}
 when there is no number. `fixedSize` names, per market, a metadata key that lets that market sell the product normally
 (`us_fixed_size: true` on a product that has a fixed US size). `quote: null` (the default) gives every product a cart.
 
+**Shipping in the structured data** (`product.shippingSchema`, default `null`): `shippingDetails` on every Offer, which
+Google's merchant listings ask for.
+
+```ts
+shippingSchema: { markets: ["us"], handlingDays: { min: 3, max: 14 } },
+```
+
+For the markets listed, each variant's Offer gets one `OfferShippingDetails` per shipping service: the price checkout
+charges to ship one unit to the market's country, `handlingDays` (working days before dispatch, the same as on your
+shipping page) and the service's delivery estimate in days (a week counts 7, a month 30). The theme computes nothing:
+the prices come from medusa-fulfillment-zone-rate 0.3.6+ (`/store/zone-rate/item-rates`). Only services with one
+price for the whole country are published; a service priced by province has no single true number, so such a market
+gets no shipping in the markup even when listed. The same goes for a variant without weight or dimensions, an older
+plugin, or no plugin. Return policies are not part of the markup: set them in Google Merchant Center or Search
+Console, where "defective items only" can be said.
+
 ## account
 
 ```ts

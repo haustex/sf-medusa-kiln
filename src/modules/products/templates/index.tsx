@@ -8,7 +8,7 @@ import { productReviews } from "medusa-reviews-wishlist/jsonld"
 import config from "@theme"
 import { productAlts } from "@lib/data/image-alt"
 import { listProducts } from "@lib/data/products"
-import { formatEstimate, shippingEstimates } from "@lib/data/shipping-rates"
+import { formatEstimate, shippingEstimates, variantShippingDetails } from "@lib/data/shipping-rates"
 import { cardRating, getProductRating, getProductRatings, listProductReviews, listReviewPhotos, PDP_REVIEWS } from "@lib/data/reviews"
 import { feature } from "@lib/features"
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
@@ -103,7 +103,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
   const hasReviews = !!rating && rating.count > 0
   const [relatedRatings, alts, photos] = await Promise.all([getProductRatings(related.map((p) => p.id)), productAlts(countryCode, [product.id, ...related.map((p) => p.id)]), hasReviews ? listReviewPhotos(product.id) : []])
   // delivery time after dispatch per service (medusa-fulfillment-zone-rate); [] without the plugin
-  const estimates = await shippingEstimates(countryCode)
+  const [estimates, shippingDetails] = await Promise.all([shippingEstimates(countryCode), soldByQuote(product, countryCode) ? ({} as Awaited<ReturnType<typeof variantShippingDetails>>) : variantShippingDetails(countryCode, (product.variants ?? []).map((v) => v.id))])
   const estimateLine = estimates.length
     ? fill(t.deliveryAfter, {
         range: new Intl.ListFormat(market.locale, { type: "disjunction" }).format(estimates.map((e) => (estimates.length > 1 ? `${e.name} ${formatEstimate(e.estimate, countryCode)}` : formatEstimate(e.estimate, countryCode)))),
@@ -154,7 +154,7 @@ export default async function ProductTemplate({ product, region, countryCode }: 
       ? []
       : [
           {
-            ...buildProductStructuredData({ product, currency: region.currency_code, productUrl, alts }),
+            ...buildProductStructuredData({ product, currency: region.currency_code, productUrl, alts, offerExtras: (v) => (shippingDetails[v.id] ? { shippingDetails: shippingDetails[v.id] } : {}) }),
             ...(hasReviews ? productReviews(rating, reviewPage.reviews, { storeName: STORE_NAME, limit: PDP_REVIEWS }) : {}),
           },
         ]),

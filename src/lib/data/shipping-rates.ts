@@ -54,6 +54,47 @@ export async function shippingEstimates(countryCode: string): Promise<{ name: st
     .map((s) => ({ name: s.name, estimate: s.estimate }))
 }
 
+/** One service's price for one unit of a variant (medusa-fulfillment-zone-rate, /store/zone-rate/item-rates) */
+export type ItemRate = { service_id: string; service_name: string; provinces: string[]; country_code: string; amount: number; currency_code: string; estimate: Estimate | null }
+
+const DAYS = { day: 1, week: 7, month: 30 } as const
+
+/**
+ * `shippingDetails` per variant for the product's structured data (theme.config.ts product.shippingSchema): what
+ * checkout charges to ship one unit to the market's country, one OfferShippingDetails per service. Only services
+ * with one price for the whole country and a delivery estimate; {} for a market that is not listed, without the
+ * plugin (or one older than 0.3.6), and for variants it cannot price. Nothing here is computed by the theme.
+ */
+export async function variantShippingDetails(countryCode: string, variantIds: string[]): Promise<Record<string, Record<string, unknown>[]>> {
+  const schema = config.product.shippingSchema
+  const ids = variantIds.filter(Boolean).slice(0, 100)
+  if (!schema || !ids.length || !schema.markets.includes(countryCode.toLowerCase()) || !(await feature("tracking"))) return {}
+  const market = getMarket(countryCode)
+  const backend = publicBackend()
+  const query = `variant_id=${ids.map(encodeURIComponent).join(",")}&country_code=${market.countryCode}&currency=${market.currency}&lang=${trackingLocale(countryCode)}`
+  const res = await fetch(`${backend.baseUrl}/store/zone-rate/item-rates?${query}`, { headers: { "x-publishable-api-key": backend.publishableKey }, next: { revalidate: 300, tags: ["shipping-rates"] } }).catch(() => null)
+  const rates: Record<string, ItemRate[]> = res?.ok ? ((await res.json()).rates ?? {}) : {}
+  const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" })
+  const out: Record<string, Record<string, unknown>[]> = {}
+  for (const id of ids) {
+    const details = (rates[id] ?? [])
+      .filter((r): r is ItemRate & { estimate: Estimate } => r.provinces.length === 0 && !!r.estimate && r.amount > 0 && r.currency_code.toLowerCase() === market.currency.toLowerCase())
+      .map((r) => ({
+        "@type": "OfferShippingDetails",
+        name: r.service_name,
+        shippingRate: { "@type": "MonetaryAmount", value: r.amount.toFixed(2), currency: r.currency_code.toUpperCase() },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: r.country_code.toUpperCase() },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: days(schema.handlingDays.min, schema.handlingDays.max),
+          transitTime: days(r.estimate.min * DAYS[r.estimate.unit], r.estimate.max * DAYS[r.estimate.unit]),
+        },
+      }))
+    if (details.length) out[id] = details
+  }
+  return out
+}
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string))
 
 /**

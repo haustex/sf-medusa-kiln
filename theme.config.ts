@@ -364,6 +364,15 @@ const config = {
      * flag. null = every product has a cart.
      */
     quote: null as null | { metadata: string; category: string; href: Record<string, string>; fixedSize: Record<string, string> },
+    /**
+     * Shipping in the product's structured data (`shippingDetails` on every Offer, for Google's merchant listings),
+     * for the markets listed. The price is what checkout charges for one unit of the variant, asked from
+     * medusa-fulfillment-zone-rate 0.3.6+ (/store/zone-rate/item-rates), one entry per service. Only services with
+     * one price for the whole country are published: a service priced by province has no single true number, and a
+     * variant the plugin cannot price gets none. `handlingDays`: working days before dispatch, as on your shipping
+     * page; the transit time is the service's estimate. null, or without the plugin: no shipping in the markup.
+     */
+    shippingSchema: null as null | { markets: string[]; handlingDays: { min: number; max: number } },
   },
 
   /** Account: extra navigation items after "Orders" (quotes, subscriptions, …); the page behind each is yours to add */
