@@ -3,6 +3,14 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.23.3] — 2026-12-14
+
+### Added
+- `product.shippingSchema.regions` (optional, per market): the regions of a country you deliver to, when that is
+  not all of it (`regions: { us: ["AL", "AZ", …] }`, ISO 3166-2 codes without the country). They become
+  `addressRegion` of every `shippingDetails` entry, so the markup no longer claims the whole country. Without it
+  nothing changes.
+
 ## [0.23.2] — 2026-12-14
 
 ### Added

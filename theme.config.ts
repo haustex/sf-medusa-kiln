@@ -370,9 +370,12 @@ const config = {
      * medusa-fulfillment-zone-rate 0.3.6+ (/store/zone-rate/item-rates), one entry per service. Only services with
      * one price for the whole country are published: a service priced by province has no single true number, and a
      * variant the plugin cannot price gets none. `handlingDays`: working days before dispatch, as on your shipping
-     * page; the transit time is the service's estimate. null, or without the plugin: no shipping in the markup.
+     * page; the transit time is the service's estimate. `regions` (optional), per market: the parts of the country
+     * you deliver to when that is not all of it, as ISO 3166-2 codes without the country ("NY"; Google reads them for
+     * the US, Australia and Japan). Without it the markup says the whole country. null, or without the plugin: no
+     * shipping in the markup.
      */
-    shippingSchema: null as null | { markets: string[]; handlingDays: { min: number; max: number } },
+    shippingSchema: null as null | { markets: string[]; handlingDays: { min: number; max: number }; regions?: Record<string, string[]> },
   },
 
   /** Account: extra navigation items after "Orders" (quotes, subscriptions, …); the page behind each is yours to add */

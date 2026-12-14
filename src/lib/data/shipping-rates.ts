@@ -75,6 +75,8 @@ export async function variantShippingDetails(countryCode: string, variantIds: st
   const res = await fetch(`${backend.baseUrl}/store/zone-rate/item-rates?${query}`, { headers: { "x-publishable-api-key": backend.publishableKey }, next: { revalidate: 300, tags: ["shipping-rates"] } }).catch(() => null)
   const rates: Record<string, ItemRate[]> = res?.ok ? ((await res.json()).rates ?? {}) : {}
   const days = (min: number, max: number) => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" })
+  // a country that is only partly served: the regions it is delivered to (Google: without one, the whole country)
+  const regions = (schema.regions?.[countryCode.toLowerCase()] ?? []).map((r) => r.trim().toUpperCase()).filter(Boolean)
   const out: Record<string, Record<string, unknown>[]> = {}
   for (const id of ids) {
     const details = (rates[id] ?? [])
@@ -83,7 +85,7 @@ export async function variantShippingDetails(countryCode: string, variantIds: st
         "@type": "OfferShippingDetails",
         name: r.service_name,
         shippingRate: { "@type": "MonetaryAmount", value: r.amount.toFixed(2), currency: r.currency_code.toUpperCase() },
-        shippingDestination: { "@type": "DefinedRegion", addressCountry: r.country_code.toUpperCase() },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: r.country_code.toUpperCase(), ...(regions.length ? { addressRegion: regions } : {}) },
         deliveryTime: {
           "@type": "ShippingDeliveryTime",
           handlingTime: days(schema.handlingDays.min, schema.handlingDays.max),

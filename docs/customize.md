@@ -443,7 +443,9 @@ shipping page) and the service's delivery estimate in days (a week counts 7, a m
 the prices come from medusa-fulfillment-zone-rate 0.3.6+ (`/store/zone-rate/item-rates`). Only services with one
 price for the whole country are published; a service priced by province has no single true number, so such a market
 gets no shipping in the markup even when listed. The same goes for a variant without weight or dimensions, an older
-plugin, or no plugin. Return policies are not part of the markup: set them in Google Merchant Center or Search
+plugin, or no plugin. A country you only partly deliver to: add `regions: { us: ["AL", "AZ", …] }` (ISO 3166-2 codes
+without the country prefix; Google reads them for the US, Australia and Japan) and every entry names those regions
+instead of the whole country. Return policies are not part of the markup: set them in Google Merchant Center or Search
 Console, where "defective items only" can be said.
 
 ## account
