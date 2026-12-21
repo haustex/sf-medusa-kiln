@@ -30,7 +30,8 @@ export function sourceUrl(entry: Pick<ImageEntry, "file" | "src">): string {
 }
 
 type ProductRow = { handle?: string | null; thumbnail?: string | null; images?: { url?: string | null; rank?: number | null }[] | null }
-type Index = { at: number; byHash: Map<string, ImageEntry[]>; byFile: Map<string, ImageEntry> }
+/** `complete`: false when the product or article list could not be read in full (backend busy or down) */
+type Index = { at: number; complete: boolean; byHash: Map<string, ImageEntry[]>; byFile: Map<string, ImageEntry> }
 
 let index: Index | null = null
 let building: Promise<Index> | null = null
@@ -63,22 +64,32 @@ function blogEntries(row: BlogIndexRow): ImageEntry[] {
   )
 }
 
-async function listAllProducts(): Promise<ProductRow[]> {
+async function listAllProducts(): Promise<{ rows: ProductRow[]; ok: boolean }> {
   const out: ProductRow[] = []
   const limit = 100
   for (let offset = 0; offset < 20000; offset += limit) {
     const r = await sdk.client
       .fetch<{ products: ProductRow[]; count: number }>("/store/products", { query: { fields: "handle,thumbnail,images.url,images.rank", limit, offset }, cache: "no-store" })
       .catch(() => null)
-    if (!r) break
+    if (!r) return { rows: out, ok: false }
     out.push(...r.products)
     if (r.products.length < limit || out.length >= r.count) break
   }
-  return out
+  return { rows: out, ok: true }
 }
 
 async function build(): Promise<Index> {
-  const [products, posts] = await Promise.all([listAllProducts(), feature("blog").then((on) => (on ? listPostIndex() : [])).catch(() => [])])
+  let postsOk = true
+  const [listed, posts] = await Promise.all([
+    listAllProducts(),
+    feature("blog")
+      .then((on) => (on ? listPostIndex() : []))
+      .catch(() => {
+        postsOk = false
+        return []
+      }),
+  ])
+  const products = listed.rows
   const byHash = new Map<string, ImageEntry[]>()
   const byFile = new Map<string, ImageEntry>()
   for (const e of [...products.flatMap(productEntries), ...posts.flatMap(blogEntries)]) {
@@ -87,15 +98,22 @@ async function build(): Promise<Index> {
     // a file used by a product and an article: the product name wins for the old URL (first in the list)
     if (!byFile.has(e.file)) byFile.set(e.file, e)
   }
-  return { at: Date.now(), byHash, byFile }
+  return { at: Date.now(), complete: listed.ok && postsOk, byHash, byFile }
 }
 
 async function getIndex(maxAge: number): Promise<Index> {
   if (index && Date.now() - index.at < maxAge) return index
   building ??= build().finally(() => (building = null))
-  index = await building
+  const fresh = await building
+  if (!fresh.complete) console.error("[img] image index incomplete: the product or article list could not be read" + (index?.complete ? "; keeping the previous index" : ""))
+  // an incomplete list must not replace a complete one: every photo missing from it would answer 404
+  if (!fresh.complete && index?.complete) index.at = Date.now()
+  else index = fresh
   return index
 }
+
+/** false while the index is missing photos because a list could not be read: "not found" is then not a 404 */
+export const imageIndexComplete = () => index?.complete ?? false
 
 async function find(select: (i: Index) => ImageEntry[]): Promise<ImageEntry[]> {
   let found = select(await getIndex(30_000))

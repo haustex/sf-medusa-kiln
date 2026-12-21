@@ -3,6 +3,22 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.24.1] — 2026-12-21
+
+### Fixed
+- `/img`: a photo that exists but could not be fetched or encoded answered 404 with a 60 s cache, so a short
+  overload right after a deploy showed as missing images. It now answers 503 with `Cache-Control: no-store` and
+  `Retry-After`, and the server log gets one `[img] failed …` line with URL, width, format and reason. The source
+  fetch has a 20 s timeout.
+- `/img`: when the product or article list could not be read (backend busy or restarting), the image index was
+  rebuilt without those photos and each of them answered 404. An incomplete list no longer replaces a complete
+  index, and while no complete index exists an unknown photo answers 503 like above.
+
+### Added
+- `IMG_CACHE_MAX_MB` (default 1500, 0 = no limit): the encoded-image folder (`IMG_CACHE_DIR`) is capped; past the
+  limit the least recently used files are removed down to 90%. Put `IMG_CACHE_DIR` on a persistent volume so a
+  deploy keeps the encoded images.
+
 ## [0.24.0] — 2026-12-21
 
 For AI agents: every catalogue and blog page as Markdown, and the files that let an agent find them. Nothing on

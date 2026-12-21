@@ -711,8 +711,10 @@ With `images.route: true` in theme.config.ts the storefront serves them itself i
 from the product handle (`{handle}-{n}`, n = the photo's position) or the article slug (`{slug}`, `{slug}-lebar`
 for the wide cover, `{slug}-{n}` for photos in the text), the hash from the file name (a replaced photo gets a new
 URL), and the format is part of the URL, so every CDN caches each one. sharp resizes (320–1600 px) and encodes on
-the server and keeps the result on disk (`IMG_CACHE_DIR`, default `/tmp/kiln-img`); responses are immutable for a
-year. JSON-LD, the image sitemap and the share images use the same JPEG URLs. Which file a URL stands for comes from
+the server and keeps the result on disk (`IMG_CACHE_DIR`, default `/tmp/kiln-img`; mount a persistent volume there,
+or every deploy re-encodes; `IMG_CACHE_MAX_MB`, default 1500, drops the least recently used files past that size);
+responses are immutable for a year. A photo that cannot be fetched or encoded right now answers 503 with `no-store`
+and `Retry-After` and is logged as `[img] failed …` with URL, width, format and reason. JSON-LD, the image sitemap and the share images use the same JPEG URLs. Which file a URL stands for comes from
 an index built from the store API, published products and, with medusa-blog-seo, the blog index
 (`src/lib/data/image-lookup.ts`), so the backend needs nothing extra: a renamed product or article answers 301 to
 the new name, and the preview of an unpublished article shows its photos through next/image. `images.segments`
