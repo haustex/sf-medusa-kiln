@@ -34,16 +34,22 @@ const NOT_MARKDOWN = [{ type: "header", key: "accept", value: ".*text/markdown.*
 
 /**
  * Markdown twins (src/lib/markdown): `{page}.md`, or the page URL with `Accept: text/markdown`.
- * ROUTES_WITHOUT_TWIN = the fixed first segments under app/[countryCode] (cart, search, account …): a request for
- * one of them that prefers Markdown still gets the HTML page, never the information-page route's 404.
+ * ROUTES_WITHOUT_TWIN = the fixed first segments under app/[countryCode] (cart, search, account …) that are not also
+ * an information page in content/pages: a request for one of them that prefers Markdown still gets the HTML page,
+ * never the information-page route's 404.
  */
 const WANTS_MARKDOWN = NOT_MARKDOWN
 const ROUTES_WITHOUT_TWIN = (() => {
   const fs = require("fs")
-  const root = require("path").join(__dirname, "src/app/[countryCode]")
+  const path = require("path")
   const dirs = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
   try {
-    return [...new Set(dirs(root).flatMap((d) => (d.startsWith("(") ? dirs(require("path").join(root, d)) : [d])).filter((d) => /^[a-z0-9-]+$/.test(d)))]
+    const root = path.join(__dirname, "src/app/[countryCode]")
+    const routes = [...new Set(dirs(root).flatMap((d) => (d.startsWith("(") ? dirs(path.join(root, d)) : [d])).filter((d) => /^[a-z0-9-]+$/.test(d)))]
+    // a shop's own route for an information page (app/…/contact next to content/pages/en/contact.md) keeps its twin
+    const content = path.join(__dirname, "content/pages")
+    const pages = new Set(fs.existsSync(content) ? dirs(content).flatMap((lang) => fs.readdirSync(path.join(content, lang)).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3))) : [])
+    return routes.filter((r) => !pages.has(r))
   } catch {
     return ["account", "blog", "cart", "categories", "checkout", "checkout-link", "collections", "design", "links", "makers", "markdown", "order", "products", "review", "search", "store", "track", "transfer", "verify-account", "wishlist"]
   }
