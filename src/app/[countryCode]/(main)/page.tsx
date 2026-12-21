@@ -6,6 +6,7 @@ import { productAlts } from "@lib/data/image-alt"
 import { listProducts } from "@lib/data/products"
 import { getDictionary } from "@lib/i18n/dictionaries"
 import { tx } from "@lib/i18n/localized"
+import { markdownAlternate } from "@lib/markdown/url"
 import { organizationSchema, websiteSchema } from "@lib/seo/organization"
 import { JsonLd } from "@lib/seo/jsonld"
 import { getMarket, marketAlternates, marketPath, marketUrl } from "@lib/util/market"
@@ -33,7 +34,7 @@ export async function generateMetadata(props: { params: Promise<{ countryCode: s
   return {
     title: { absolute: `${config.brand.name} · ${tx(config.brand.tagline, lang)}` },
     description: `${tx(config.brand.tagline, lang)} ${tx(config.brand.footerText, lang)}`,
-    alternates: { canonical: marketUrl(origin, countryCode), languages: marketAlternates(origin) },
+    alternates: { canonical: marketUrl(origin, countryCode), languages: marketAlternates(origin), types: markdownAlternate(origin, countryCode) },
   }
 }
 

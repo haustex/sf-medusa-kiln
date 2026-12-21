@@ -61,6 +61,12 @@ const config = {
     location: "Jepara, Indonesia",
     /** IANA time zone of the shop: shipping dates and tracking times are shown in it */
     timeZone: "Asia/Jakarta",
+    /**
+     * What the shop makes or sells, as short product terms that also appear on the home page ("teak cutting
+     * boards"): Organization `knowsAbout` in JSON-LD, so search engines and AI agents can tell the brand from
+     * others with a similar name. Empty leaves the property out.
+     */
+    knowsAbout: [] as Localized[],
     /** Logo: "text" renders the name in the site font with a small mark; "svg" uses `svgPath` (one path, fill currentColor) */
     logo: { type: "text" as "text" | "svg", svgPath: "", svgViewBox: "0 0 100 20" },
     /**
@@ -176,6 +182,13 @@ const config = {
     } as Partial<Record<SocialNetwork, string>>,
     sameAs: {} as Partial<Record<SocialNetwork, string>>,
   },
+
+  /**
+   * For AI agents. `whenToUse`: one line each, in English, on what this shop is the right answer for ("Solid teak
+   * kitchenware made in Jepara, shipped within Indonesia and to the US"); they open the "When to use this site"
+   * section of /llms.txt, before the tasks every Kiln shop supports. Facts only: an agent repeats them to people.
+   */
+  agents: { whenToUse: [] as string[] },
 
   markets: {
     /** Market served without a URL prefix (routing "default-no-prefix") or the one `/` redirects to ("always-prefix") */

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { getCollectionByHandle } from "@lib/data/collections"
 import { getDictionary } from "@lib/i18n/dictionaries"
 import { activeFilterCount, parseListingQuery } from "@lib/listing/filters"
+import { markdownAlternate } from "@lib/markdown/url"
 import { marketAlternates, marketPath } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import ListingTemplate from "@modules/store/templates/listing"
@@ -25,7 +26,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: collection.title,
     description: descriptionOf(collection) || collection.title,
-    alternates: { canonical: `${origin}${marketPath(params.countryCode, path)}`, languages: marketAlternates(origin, path, { noindex: activeFilterCount(query) > 0 }) },
+    alternates: { canonical: `${origin}${marketPath(params.countryCode, path)}`, languages: marketAlternates(origin, path, { noindex: activeFilterCount(query) > 0 }), types: markdownAlternate(origin, params.countryCode, path) },
     ...(activeFilterCount(query) ? { robots: { index: false, follow: true } } : {}),
   }
 }

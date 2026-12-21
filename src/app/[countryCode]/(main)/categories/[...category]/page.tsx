@@ -5,6 +5,7 @@ import { getCategoryByHandle } from "@lib/data/categories"
 import { getDictionary } from "@lib/i18n/dictionaries"
 import { activeFilterCount, parseListingQuery } from "@lib/listing/filters"
 import { categoryShareImage, ogBase } from "@lib/og/share"
+import { markdownAlternate } from "@lib/markdown/url"
 import { marketAlternates, marketPath } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import ListingTemplate from "@modules/store/templates/listing"
@@ -24,7 +25,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: category.name,
     description: category.description || category.name,
-    alternates: { canonical: `${origin}${marketPath(params.countryCode, path)}`, languages: marketAlternates(origin, path, { noindex: activeFilterCount(query) > 0 }) },
+    alternates: { canonical: `${origin}${marketPath(params.countryCode, path)}`, languages: marketAlternates(origin, path, { noindex: activeFilterCount(query) > 0 }), types: markdownAlternate(origin, params.countryCode, path) },
     openGraph: { ...ogBase(params.countryCode), type: "website", images: [categoryShareImage(origin, params.countryCode, params.category, category.name)] },
     ...(activeFilterCount(query) ? { robots: { index: false, follow: true } } : {}),
   }

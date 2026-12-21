@@ -1,5 +1,5 @@
 import config from "@theme"
-import { tx } from "@lib/i18n/localized"
+import { tx, type Localized } from "@lib/i18n/localized"
 import { sameAsUrls } from "@lib/social"
 import { getMarket } from "@lib/util/market"
 
@@ -29,6 +29,9 @@ export function organizationSchema(origin: string, countryCode: string) {
     ...(legal?.telephone ? { telephone: legal.telephone } : {}),
     ...(hours ? { hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: (hours.days ?? ALL_DAYS).map((d) => `https://schema.org/${d}`), opens: hours.opens, closes: hours.closes } } : {}),
   }
+  // theme.config.ts brand.knowsAbout, in the market's language
+  const lang = getMarket(countryCode).dictionary
+  const knowsAbout = ((config.brand as { knowsAbout?: Localized[] }).knowsAbout ?? []).map((k) => tx(k, lang).trim()).filter(Boolean)
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -44,6 +47,7 @@ export function organizationSchema(origin: string, countryCode: string) {
     ...(legal?.identifier ? { identifier: { "@type": "PropertyValue", propertyID: legal.identifier.propertyID, value: legal.identifier.value } } : {}),
     ...(ORG.location ? { foundingLocation: { "@type": "Place", name: ORG.location } } : {}),
     ...(ORG.email || legal?.telephone ? { contactPoint: [contactPoint] } : {}),
+    ...(knowsAbout.length ? { knowsAbout } : {}),
     // the brand's profiles (theme.config.ts social), chat lines such as WhatsApp left out
     sameAs: sameAsUrls(),
   }

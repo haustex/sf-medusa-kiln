@@ -8,6 +8,7 @@ import { getDictionary } from "@lib/i18n/dictionaries"
 import { JsonLd } from "@lib/seo/jsonld"
 import { organizationSchema, websiteSchema } from "@lib/seo/organization"
 import { webPageSchema } from "@lib/seo/webpage"
+import { markdownAlternate } from "@lib/markdown/url"
 import { getMarket, marketAlternates, marketPath, marketUrl } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import { Breadcrumb, Page, Stack } from "@modules/ds"
@@ -24,7 +25,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: page.title,
     description: page.description || undefined,
-    alternates: { canonical: marketUrl(origin, countryCode, `/${slug}`), languages: marketAlternates(origin, `/${slug}`) },
+    alternates: { canonical: marketUrl(origin, countryCode, `/${slug}`), languages: marketAlternates(origin, `/${slug}`), types: markdownAlternate(origin, countryCode, `/${slug}`) },
   }
 }
 

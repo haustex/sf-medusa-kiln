@@ -4,6 +4,7 @@ import { authorName, blogLang, blogMarketPaths, categoryPath, listPosts, pagePat
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
 import { brandShareImage, ogBase } from "@lib/og/share"
 import { blogShareImage } from "@lib/seo/blog"
+import { markdownAlternate } from "@lib/markdown/url"
 import { MARKET_CODES, marketAlternates, marketPath } from "@lib/util/market"
 import { getSiteOrigin, STORE_NAME } from "@lib/util/site"
 
@@ -26,7 +27,8 @@ export async function listingMetadata(countryCode: string, opts: { category?: st
   return {
     title,
     description,
-    alternates: { canonical: url, languages: marketAlternates(origin, paths, { noindex: empty }), types: feed(origin, countryCode) },
+    // the Markdown twin exists for the first page of all articles only (/blog.md)
+    alternates: { canonical: url, languages: marketAlternates(origin, paths, { noindex: empty }), types: { ...feed(origin, countryCode), ...(!opts.category && page === 1 ? markdownAlternate(origin, countryCode, "/blog") : {}) } },
     openGraph: { ...ogBase(countryCode), type: "website", title: `${title} | ${STORE_NAME}`, description, url, images: [brandShareImage(origin, countryCode)] },
     ...(empty ? { robots: { index: false, follow: true } } : {}),
   }
@@ -63,7 +65,7 @@ export async function articleMetadata(countryCode: string, post: BlogArticle): P
     description: post.seo_description,
     authors: [{ name: authorName(post) }],
     // The article's own slug in every language it can be read in (medusa-blog-seo `alternates`), never the same slug
-    alternates: { canonical: url, languages: marketAlternates(origin, blogMarketPaths(post.alternates ?? { [blogLang(countryCode)]: post.slug }, postPath)), types: feed(origin, countryCode) },
+    alternates: { canonical: url, languages: marketAlternates(origin, blogMarketPaths(post.alternates ?? { [blogLang(countryCode)]: post.slug }, postPath)), types: { ...feed(origin, countryCode), ...markdownAlternate(origin, countryCode, path) } },
     openGraph: {
       ...ogBase(countryCode),
       type: "article",

@@ -7,6 +7,7 @@ import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { ogBase, productShareImage } from "@lib/og/share"
 import { isVariantInStock } from "@lib/util/inventory"
+import { markdownAlternate } from "@lib/markdown/url"
 import { marketAlternates, marketPath } from "@lib/util/market"
 import { PRODUCT_CARD_FIELDS } from "@lib/util/product-card"
 import { getPricedVariants } from "@lib/util/product-structured-data"
@@ -39,7 +40,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: product.title,
     description,
-    alternates: { canonical: productUrl, languages: marketAlternates(origin, path) },
+    alternates: { canonical: productUrl, languages: marketAlternates(origin, path), types: markdownAlternate(origin, countryCode, path) },
     openGraph: {
       ...ogBase(countryCode),
       title: `${product.title} | ${STORE_NAME}`,

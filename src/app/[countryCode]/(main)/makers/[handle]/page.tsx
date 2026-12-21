@@ -9,6 +9,7 @@ import { cardRating, getProductRatings } from "@lib/data/reviews"
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
 import { JsonLd } from "@lib/seo/jsonld"
 import { webPageSchema } from "@lib/seo/webpage"
+import { markdownAlternate } from "@lib/markdown/url"
 import { marketAlternates, marketPath, marketUrl } from "@lib/util/market"
 import { PRODUCT_CARD_FIELDS, toProductCard } from "@lib/util/product-card"
 import { getSiteOrigin } from "@lib/util/site"
@@ -33,7 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: maker.name,
     description: maker.description || fill(t.products, { name: maker.name }),
-    alternates: { canonical: `${origin}${marketPath(countryCode, path)}`, languages: marketAlternates(origin, path) },
+    alternates: { canonical: `${origin}${marketPath(countryCode, path)}`, languages: marketAlternates(origin, path), types: markdownAlternate(origin, countryCode, path) },
     ...(maker.image ? { openGraph: { images: [maker.image] } } : {}),
   }
 }

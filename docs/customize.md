@@ -634,6 +634,26 @@ going live. `{{rates}}` in a page puts the shipping plugin's rate card there as 
 Every page is also served as Markdown at `/{slug}.md` (and with `Accept: text/markdown`), for AI agents and the
 AI assistant's policy tool.
 
+### Pages for AI agents
+
+Every catalogue, blog and information page has a Markdown twin: the page URL with `.md` (`/index.md` for a home
+page, `/us/store.md`, `/categories/kitchen.md`, `/blog/{slug}.md`, `/products/{handle}.md`), or the page URL itself
+when the request says `Accept: text/markdown`. The twin has the page's data in the market's language and currency,
+names its web page in a `Link: rel="canonical"` header, and is announced on the page (`<link rel="alternate"
+type="text/markdown">` and an HTTP `Link` header). Search, cart, checkout and account have none.
+
+| Address | What it is |
+| --- | --- |
+| `/llms.txt`, `/llms-full.txt` | The site described for agents: markets, when to use it, categories, pages, products |
+| `/store/llms.txt`, `/blog/llms.txt` | The index of one part of the site |
+| `/pricing.md` | Every product's price in each market |
+
+In `theme.config.ts`: `agents.whenToUse` (English, one fact per line) opens the "When to use this site" section of
+llms.txt; `brand.knowsAbout` lists the product terms that go into the Organization's JSON-LD. Behind Cloudflare,
+add a cache rule that bypasses the cache when the `Accept` header contains `text/markdown`: Cloudflare does not
+key its cache on `Accept`, so a cached HTML page would otherwise answer a Markdown request. The Markdown responses
+themselves are never kept at the edge. These files are 404 until `SITE_LIVE=true`, like the sitemap.
+
 ### Shipping and tracking
 
 With [medusa-fulfillment-zone-rate](https://www.npmjs.com/package/medusa-fulfillment-zone-rate) in the backend

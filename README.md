@@ -31,7 +31,8 @@ Demo: [kiln.hauskayu.com](https://kiln.hauskayu.com) (Stripe test mode, the data
   Product content comes translated from Medusa's Translation Module; the UI strings ship in English and Indonesian.
 - **SEO**: metadata and canonical/hreflang on every page, JSON-LD (Organization, WebSite, Product, BreadcrumbList,
   Article, FAQ), sitemap with language alternates and images, robots that welcome AI crawlers, generated share
-  images (`/og/…`), product pages as Markdown for agents (`/products/x.md`), `llms.txt` and `llms-full.txt`
+  images (`/og/…`), every page as Markdown for agents (`/index.md`, `/products/x.md`, `/blog/y.md`),
+  `pricing.md`, `llms.txt` and `llms-full.txt`
   (the store described for AI assistants: markets, categories, makers, information pages, journal, every product
   with prices per market), a pre-launch switch that keeps the whole site noindex until `SITE_LIVE=true`.
 - **Speed**: static pages regenerated every minute and purged on demand (`/api/revalidate`, Cloudflare cache

@@ -31,6 +31,86 @@ const WORKSPACE_ROOT = process.env.NEXT_WORKSPACE_ROOT ? require("path").resolve
 
 const EDGE_TTL = "max-age=3600, stale-while-revalidate=86400"
 const NOT_MARKDOWN = [{ type: "header", key: "accept", value: ".*text/markdown.*" }]
+
+/**
+ * Markdown twins (src/lib/markdown): `{page}.md`, or the page URL with `Accept: text/markdown`.
+ * ROUTES_WITHOUT_TWIN = the fixed first segments under app/[countryCode] (cart, search, account …): a request for
+ * one of them that prefers Markdown still gets the HTML page, never the information-page route's 404.
+ */
+const WANTS_MARKDOWN = NOT_MARKDOWN
+const ROUTES_WITHOUT_TWIN = (() => {
+  const fs = require("fs")
+  const root = require("path").join(__dirname, "src/app/[countryCode]")
+  const dirs = (dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+  try {
+    return [...new Set(dirs(root).flatMap((d) => (d.startsWith("(") ? dirs(require("path").join(root, d)) : [d])).filter((d) => /^[a-z0-9-]+$/.test(d)))]
+  } catch {
+    return ["account", "blog", "cart", "categories", "checkout", "checkout-link", "collections", "design", "links", "makers", "markdown", "order", "products", "review", "search", "store", "track", "transfer", "verify-account", "wishlist"]
+  }
+})()
+/** A single path segment that is not one of the fixed routes: an information page (content/pages) or nothing */
+const PAGE_SEGMENT = `((?!(?:${ROUTES_WITHOUT_TWIN.join("|")})(?:/|$))[^/.]+)`
+/** Pages with a twin, market-less; `md` is the twin's address ("" = the home page) */
+const TWIN_PAGES = [
+  { source: "", md: "/index.md" },
+  { source: "/store", md: "/store.md" },
+  { source: "/makers", md: "/makers.md" },
+  { source: "/makers/:handle([^/.]+)", md: "/makers/:handle.md" },
+  { source: "/collections/:handle([^/.]+)", md: "/collections/:handle.md" },
+  { source: "/categories/:handle([^/.]+)", md: "/categories/:handle.md" },
+  { source: "/blog", md: "/blog.md" },
+  { source: "/blog/:slug([^/.]+)", md: "/blog/:slug.md" },
+  { source: "/products/:handle([^/.]+)", md: "/products/:handle.md" },
+  { source: `/:page${PAGE_SEGMENT}`, md: "/:page.md" },
+]
+/**
+ * An HTTP `Link` header (RFC 8288) on every page that has a twin: the sitemap, llms.txt once the site is live, and
+ * the page's own Markdown address. Agents that never parse the HTML read these. (No `Vary: Accept` here: Next sets
+ * the pages' Vary itself and drops one from this list; the Markdown responses carry it.)
+ */
+function twinHeaders() {
+  const site = ['</sitemap.xml>; rel="sitemap"', ...(process.env.SITE_LIVE === "true" ? ['</llms.txt>; rel="describedby"; type="text/plain"'] : [])]
+  const rule = (source, md) => ({ source, headers: [{ key: "Link", value: [...site, `<${md}>; rel="alternate"; type="text/markdown"`].join(", ") }] })
+  // The last matching rule wins. The information-page pattern also matches a market's home ("/id"), so the home
+  // rules come last. A page of the default market is matched by its internal address too (proxy.ts adds the
+  // prefix), so that address gets the twin without the prefix, after the rule for any market.
+  const pages = [...TWIN_PAGES.slice(1), TWIN_PAGES[0]]
+  return pages.flatMap((p) => [rule(p.source || "/", p.md), rule(`/:market([a-z]{2})${p.source}`, `/:market${p.md}`), rule(`/${DEFAULT_MARKET}${p.source}`, p.md)])
+}
+/** `.md` addresses and `Accept: text/markdown` to the routes that render the twins */
+function twinRewrites() {
+  const route = (path) => (path.startsWith("/products/") ? `${path}/markdown` : `/markdown${path}`)
+  const listed = [
+    { source: "/store", to: "/store" },
+    { source: "/makers", to: "/makers" },
+    { source: "/makers/:handle([^/.]+)", to: "/makers/:handle" },
+    { source: "/collections/:handle([^/.]+)", to: "/collections/:handle" },
+    { source: "/blog", to: "/blog" },
+    { source: "/blog/:slug([^/.]+)", to: "/blog/:slug" },
+    { source: "/products/:handle([^/.]+)", to: "/products/:handle" },
+  ]
+  const market = "/:countryCode([a-z]{2})"
+  return [
+    // {page}.md, without a market (the default one) and with
+    { source: "/index.md", destination: `/${DEFAULT_MARKET}/markdown` },
+    { source: `${market}/index.md`, destination: "/:countryCode/markdown" },
+    ...listed.flatMap((r) => [
+      { source: `${r.source}.md`, destination: `/${DEFAULT_MARKET}${route(r.to)}` },
+      { source: `${market}${r.source}.md`, destination: `/:countryCode${route(r.to)}` },
+    ]),
+    // categories may be nested (/categories/kitchen/bowls.md)
+    { source: "/categories/:path((?:[^/.]+/)*[^/.]+).md", destination: `/${DEFAULT_MARKET}/markdown/categories/:path` },
+    { source: `${market}/categories/:path((?:[^/.]+/)*[^/.]+).md`, destination: "/:countryCode/markdown/categories/:path" },
+    // information pages (content/pages): /shipping.md, /us/returns.md
+    { source: "/:page((?!pricing\\.md$)[a-z0-9-]+).md", destination: `/${DEFAULT_MARKET}/:page/markdown` },
+    { source: `${market}/:page([a-z0-9-]+).md`, destination: "/:countryCode/:page/markdown" },
+    // the page URL with Accept: text/markdown (proxy.ts has already added the default market's prefix)
+    { source: market, has: WANTS_MARKDOWN, destination: "/:countryCode/markdown" },
+    ...listed.map((r) => ({ source: `${market}${r.source}`, has: WANTS_MARKDOWN, destination: `/:countryCode${route(r.to)}` })),
+    { source: `${market}/categories/:path*`, has: WANTS_MARKDOWN, destination: "/:countryCode/markdown/categories/:path*" },
+    { source: `${market}/:page${PAGE_SEGMENT}`, has: WANTS_MARKDOWN, destination: "/:countryCode/:page/markdown" },
+  ]
+}
 function edgeCacheHeaders() {
   const rule = (source, tags, missing) => ({
     source,
@@ -44,23 +124,24 @@ function edgeCacheHeaders() {
   return [
     // "" = the default market without prefix, "/:market" = any two-letter market prefix (theme.config.ts markets)
     ...["", "/:market([a-z]{2})"].flatMap((m) => [
-      rule(m || "/", "html,home"),
+      rule(m || "/", "html,home", NOT_MARKDOWN),
       rule(`${m}/products/:handle([^/.]+)`, "html,pdp,product-:handle", NOT_MARKDOWN),
-      rule(`${m}/:page${info}`, "html,info"),
+      rule(`${m}/:page${info}`, "html,info", NOT_MARKDOWN),
     ]),
     // Blog (api/revalidate purges these tags when an article is published or changed)
     ...["", "/:market([a-z]{2})"].flatMap((m) => [
-      rule(`${m}/blog`, "html,blog,blog-list"),
+      rule(`${m}/blog`, "html,blog,blog-list", NOT_MARKDOWN),
       rule(`${m}/blog/page/:n(\\d+)`, "html,blog,blog-list"),
       rule(`${m}/blog/kategori/:slug([^/.]+)`, "html,blog,blog-list,blog-cat-:slug"),
       rule(`${m}/blog/kategori/:slug([^/.]+)/page/:n(\\d+)`, "html,blog,blog-list,blog-cat-:slug"),
-      rule(`${m}/blog/:slug([^/.]+)`, "html,blog,blog-post-:slug"),
+      rule(`${m}/blog/:slug([^/.]+)`, "html,blog,blog-post-:slug", NOT_MARKDOWN),
     ]),
     // Link-in-bio pages (medusa-link-in-bio; api/revalidate purges "links" on every change)
     ...["", "/:market([a-z]{2})"].flatMap((m) => [rule(`${m}${LINKS_PATH}`, "html,links"), rule(`${m}${LINKS_PATH}/:handle([^/.]+)`, "html,links")]),
     // Not pages, but they list the articles: tagged so the same purge reaches them (no edge TTL of their own here)
     { source: "/sitemap.xml", headers: [{ key: "Cache-Tag", value: "sitemap" }] },
-    { source: "/:file(llms.txt|llms-full.txt)", headers: [{ key: "Cache-Tag", value: "llms" }] },
+    { source: "/:file(llms.txt|llms-full.txt|pricing.md)", headers: [{ key: "Cache-Tag", value: "llms" }] },
+    { source: "/:section(store|blog)/llms.txt", headers: [{ key: "Cache-Tag", value: "llms" }] },
   ]
 }
 
@@ -98,10 +179,7 @@ const nextConfig = {
           ]
     return [
       ...preLaunch,
-      {
-        source: "/:countryCode/products/:handle",
-        headers: [{ key: "Vary", value: "Accept" }],
-      },
+      ...twinHeaders(),
       ...edgeCacheHeaders(),
       // Per-visitor pages of medusa-reviews-wishlist: the wishlist (cookie-bound) and the magic-link review pages
       // (the address holds the token): never cached at the edge or in the browser, never indexed
@@ -131,28 +209,12 @@ const nextConfig = {
       beforeFiles: [
         // The default market has no prefix (proxy.ts rewrites to /<default>/… only for pages)
         { source: "/blog/feed.xml", destination: `/${DEFAULT_MARKET}/blog/feed.xml` },
-        {
-          source: "/products/:handle([^/.]+).md",
-          destination: `/${DEFAULT_MARKET}/products/:handle/markdown`,
-        },
-        {
-          source: "/:countryCode/products/:handle([^/.]+).md",
-          destination: "/:countryCode/products/:handle/markdown",
-        },
-        {
-          source: "/:countryCode/products/:handle([^/.]+)",
-          has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
-          destination: "/:countryCode/products/:handle/markdown",
-        },
-        // Information pages (content/pages) as Markdown: /shipping.md, /us/returns.md, or Accept: text/markdown
-        { source: "/:page([a-z0-9-]+).md", destination: `/${DEFAULT_MARKET}/:page/markdown` },
-        { source: "/:countryCode/:page([a-z0-9-]+).md", destination: "/:countryCode/:page/markdown" },
-        {
-          source: "/:countryCode/:page([a-z0-9-]+)",
-          has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
-          destination: "/:countryCode/:page/markdown",
-        },
+        // llms.txt of one part of the site (src/app/llms.txt/[section])
+        { source: "/:section(store|blog)/llms.txt", destination: "/llms.txt/:section" },
+        ...twinRewrites(),
       ],
+      // Nothing matched and the client asked for Markdown: the 404 as Markdown (the twins' route has no such page)
+      fallback: [{ source: "/:path*", has: WANTS_MARKDOWN, destination: `/${DEFAULT_MARKET}/markdown/not-found` }],
     }
   },
   logging: {

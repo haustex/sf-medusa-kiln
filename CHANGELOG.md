@@ -3,6 +3,36 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.24.0] — 2026-12-21
+
+For AI agents: every catalogue and blog page as Markdown, and the files that let an agent find them. Nothing on
+the pages people see changes.
+
+### Added
+- Markdown twins of the home page (`/index.md`), all products (`/store.md`), categories, collections, makers
+  (`/makers.md`, `/makers/{handle}.md`) and the blog (`/blog.md`, `/blog/{slug}.md`), with the market prefix where
+  the market has one, or the page URL with `Accept: text/markdown`. Same data, language and currency as the page:
+  product tables with price and stock, article bodies converted from the editor's HTML
+  (`src/lib/markdown/pages.ts`, `html-to-markdown.ts`, route `markdown/[[...path]]`). Product and information
+  pages already had theirs.
+- Every Markdown response names its web page in `Link: <…>; rel="canonical"`; every page with a twin announces
+  it in `<link rel="alternate" type="text/markdown">` and in an HTTP `Link` header, next to the sitemap and
+  llms.txt (RFC 8288).
+- `/pricing.md`: every product's price in each market, one table per market.
+- `/store/llms.txt` and `/blog/llms.txt`: the index of one part of the site; `/llms.txt` links them and has a
+  "When to use this site" section. `agents.whenToUse` in `theme.config.ts` adds your own lines to it.
+- `brand.knowsAbout` in `theme.config.ts`: product terms for the Organization's `knowsAbout` in JSON-LD.
+- A request that prefers Markdown for an address that does not exist gets the 404 as Markdown, with links to the
+  home page, the catalogue, llms.txt and the sitemap.
+
+### Fixed
+- `/blog.md`, `/store.md` and `/index.md` answered an HTML or an empty 404.
+- A page without a twin (search, cart, account …) asked for with `Accept: text/markdown` answered 404 instead of
+  the page.
+- At the edge, the home page, the information pages and the blog could be cached and tagged as HTML when the
+  answer was Markdown (`Cloudflare-CDN-Cache-Control` from the page rule); those rules now skip Markdown requests,
+  as the product rule did.
+
 ## [0.23.3] — 2026-12-14
 
 ### Added

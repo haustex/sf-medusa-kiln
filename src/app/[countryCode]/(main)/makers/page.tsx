@@ -4,6 +4,7 @@ import { listMakers, listMakerProducts } from "@lib/data/makers"
 import { fill, getDictionary } from "@lib/i18n/dictionaries"
 import { JsonLd } from "@lib/seo/jsonld"
 import { webPageSchema } from "@lib/seo/webpage"
+import { markdownAlternate } from "@lib/markdown/url"
 import { marketAlternates, marketPath } from "@lib/util/market"
 import { getSiteOrigin } from "@lib/util/site"
 import { Breadcrumb, Page, Stack } from "@modules/ds"
@@ -18,7 +19,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { countryCode } = await props.params
   const t = getDictionary(countryCode).makers
   const origin = await getSiteOrigin()
-  return { title: t.title, description: t.intro, alternates: { canonical: `${origin}${marketPath(countryCode, "/makers")}`, languages: marketAlternates(origin, "/makers") } }
+  return { title: t.title, description: t.intro, alternates: { canonical: `${origin}${marketPath(countryCode, "/makers")}`, languages: marketAlternates(origin, "/makers"), types: markdownAlternate(origin, countryCode, "/makers") } }
 }
 
 /** /makers: every collection with products, as cards with its two newest pieces (lib/data/makers.ts) */
