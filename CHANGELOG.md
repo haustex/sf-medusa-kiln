@@ -3,6 +3,18 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.26.0] — 2026-12-23
+
+### Added
+- **WebMCP (experimental, off by default):** `webmcp: { enabled, catalogBase }` in `theme.config.ts`. Where the
+  browser offers `document.modelContext` (a Chrome origin trial, M149 to M166, ending 25 May 2027), the shop's pages
+  register `add_to_cart`, `get_cart` and `start_checkout` on the visitor's own cart, and with `catalogBase` also
+  `search_catalog` and `get_product` through a UCP catalogue API. `add_to_cart` follows the product page and
+  `/checkout-link` (quote, hidden and sold-out products are refused). Tools are registered with Chrome's
+  `use-webmcp-tool` hook (new dependency, pinned to 0.5.0) in a chunk that is loaded only after the API was found;
+  other browsers run one check and download nothing. The origin trial token comes from `WEBMCP_ORIGIN_TRIAL_TOKEN`
+  at run time (`Origin-Trial` header) and has to be renewed. See README "WebMCP".
+
 ## [0.25.0] — 2026-12-23
 
 ### Added

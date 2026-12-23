@@ -191,6 +191,51 @@ checkoutLink: { enabled: true, countryHeader: "", ipHeader: "cf-connecting-ip", 
 In Meta Commerce Manager, enter `https://your-shop.example/checkout-link` as the shop's checkout URL and run Meta's
 validation there. Try it yourself first: `https://your-shop.example/checkout-link?products=<SKU>%3A2&coupon=<CODE>`.
 
+## WebMCP (experimental)
+
+Optional, off by default. [WebMCP](https://webmachinelearning.github.io/webmcp/) lets a page offer tools to an AI
+agent running in the visitor's browser through `document.modelContext`, so the agent calls "add to cart" instead of
+guessing at buttons. With it on, the shop's pages register:
+
+| Tool | What it does |
+| --- | --- |
+| `search_catalog`, `get_product` | Read the catalogue through your UCP catalogue API (only with `catalogBase`) |
+| `add_to_cart` | Adds a variant to the visitor's own cart and opens the cart panel |
+| `get_cart` | Reads the visitor's own cart |
+| `start_checkout` | Takes the visitor to the checkout page; they pay there themselves |
+
+```ts
+// theme.config.ts
+webmcp: { enabled: true, catalogBase: "/ucp/v1" }
+```
+
+**Experimental: read this before switching it on.**
+
+- WebMCP is a Community Group draft, not a web standard, and it has changed shape several times already. Today it
+  only exists in Chrome, as an **origin trial from Chrome 149 to 166 that ends on 25 May 2027**. Whether and how it
+  ships after that is undecided; a Kiln update may be needed when the API changes.
+- **The token must be renewed.** Register your origin for the "WebMCP" trial at
+  <https://developer.chrome.com/origintrials/#/register_trial/4163014905550602241> and put the token in the
+  storefront's environment as `WEBMCP_ORIGIN_TRIAL_TOKEN`. It is read at run time and sent as the `Origin-Trial`
+  response header on pages, so a new token needs a restart, not a build. Tokens expire: Chrome mails a renewal link
+  before that, and an expired token simply switches the tools off for visitors. Without a token the tools exist only
+  in a Chrome started for testing (`chrome://flags/#enable-webmcp-testing`).
+- A browser without `document.modelContext` (every other browser, and Chrome without the trial) runs one check and
+  downloads nothing more. Where the API exists but has another shape, or a registration fails, nothing happens and
+  nothing is logged.
+
+How it behaves:
+
+- `add_to_cart` follows the product page and `/checkout-link`: a product sold by quote in that market
+  (`product.quote`), a hidden product or a sold-out variant is refused with the reason, and one call adds 1 to 10
+  units. It is the visitor's cookie cart, so the header count and the cart panel show what the agent did.
+- No tool takes payment or places an order. `start_checkout` only navigates.
+- A tool never throws: every failure comes back as `{ error: "…" }`.
+- `catalogBase` is the address of a UCP catalogue API that answers `POST {catalogBase}/catalog/search` and
+  `POST {catalogBase}/catalog/lookup`. Leave it empty and the two catalogue tools are not registered.
+- Registration uses Chrome's own React hook, [`use-webmcp-tool`](https://github.com/GoogleChromeLabs/use-webmcp-tool)
+  (pinned to an exact version), loaded only after the API was found.
+
 ## Folders
 
 ```

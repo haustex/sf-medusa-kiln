@@ -5,6 +5,7 @@ import config from "@theme"
 import { getDictionary } from "@lib/i18n/dictionaries"
 import { getMarket, marketPath } from "@lib/util/market"
 import AiChat from "@modules/ai-chat"
+import WebMcp from "@modules/webmcp"
 import MarketBanner from "@modules/layout/components/market-banner"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
 import Footer from "@modules/layout/templates/footer"
@@ -44,6 +45,7 @@ export default async function PageLayout(props: { children: React.ReactNode; par
         <MarketBanner href={marketPath(suggest.to, "/") || "/"} lang={getMarket(suggest.to).htmlLang} text={banner.text} cta={banner.cta} closeLabel={banner.close} byCountry={!!suggest.countryHeader} />
       )}
       <AiChat countryCode={countryCode} />
+      {config.webmcp.enabled && <WebMcp market={countryCode.toLowerCase()} catalogBase={config.webmcp.catalogBase} storeName={config.brand.name} />}
     </>
   )
 }

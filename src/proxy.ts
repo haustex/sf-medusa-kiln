@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import theme from "@theme"
 import { ALWAYS_PREFIX, DEFAULT_MARKET, MARKETS, isMarketCode, isPassthrough } from "@lib/util/market"
 import { linksRedirect, linksRewrite } from "@lib/links-path"
 import { redirectFor } from "@lib/util/redirects"
@@ -89,6 +90,12 @@ export async function proxy(request: NextRequest) {
   // pages would stop CDNs from caching the HTML.
   if (!cacheIdCookie && needsCacheId(request, internal)) {
     response.cookies.set("_medusa_cache_id", cacheId, { maxAge: 60 * 60 * 24 })
+  }
+
+  // theme.config.ts `webmcp`: the Chrome origin trial token, on pages only (read at run time: renewing it needs no build)
+  if (theme.webmcp.enabled && request.method === "GET") {
+    const token = process.env.WEBMCP_ORIGIN_TRIAL_TOKEN?.trim()
+    if (token) response.headers.set("Origin-Trial", token)
   }
 
   return response

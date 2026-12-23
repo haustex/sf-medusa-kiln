@@ -132,6 +132,21 @@ Nyalakan di `theme.config.ts`: `checkoutLink: { enabled: true, … }`.
 
 Penjelasan lengkap ada di [README.md](README.md#checkout-link-meta-shops-and-other-channels).
 
+## WebMCP (eksperimental)
+
+Opsional, mati secara default. Dengan `webmcp: { enabled: true, catalogBase: "/ucp/v1" }` di `theme.config.ts`,
+halaman toko mendaftarkan tool untuk agen AI di browser pengunjung lewat `document.modelContext`: `search_catalog`
+dan `get_product` (hanya kalau `catalogBase` diisi), `add_to_cart`, `get_cart`, `start_checkout`.
+
+- **Eksperimental:** WebMCP masih draft, bukan standar web, dan hanya ada di Chrome sebagai origin trial
+  (Chrome 149 sampai 166, **berakhir 25 Mei 2027**).
+- **Token harus diperbarui:** daftarkan origin toko untuk trial "WebMCP", isi `WEBMCP_ORIGIN_TRIAL_TOKEN` di
+  environment storefront (dibaca saat jalan, cukup restart). Token yang kedaluwarsa mematikan tool-nya saja.
+- Browser tanpa `document.modelContext` tidak mengunduh apa pun. `add_to_cart` memakai aturan halaman produk dan
+  `/checkout-link` (produk quote, tersembunyi atau habis ditolak). Tidak ada tool yang menerima pembayaran.
+
+Penjelasan lengkap ada di [README.md](README.md#webmcp-experimental).
+
 ## Folder
 
 ```

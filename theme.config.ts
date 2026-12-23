@@ -499,6 +499,18 @@ const config = {
    * `analytics.umami`); `max: 0` switches it off. Counted per server process.
    */
   checkoutLink: { enabled: false as boolean, countryHeader: "" as string, ipHeader: "cf-connecting-ip" as string, rateLimit: { max: 30, windowSeconds: 60 } },
+
+  /**
+   * WebMCP (experimental, off by default): tools an AI agent in the visitor's browser can call on the shop's pages
+   * through `document.modelContext`: add_to_cart, get_cart and start_checkout work on the visitor's own cart with
+   * the product page's rules. A Chrome origin trial (M149 to M166, ends 25 May 2027), not a web standard: see
+   * README "WebMCP". A browser without the API downloads nothing extra.
+   * `catalogBase`: where a UCP catalogue API answers POST {base}/catalog/search and {base}/catalog/lookup (e.g.
+   * "/ucp/v1"); with it search_catalog and get_product are registered too, without it they are not.
+   * The origin trial token is not set here: `WEBMCP_ORIGIN_TRIAL_TOKEN` in the environment (read at run time, sent
+   * as the `Origin-Trial` response header on pages).
+   */
+  webmcp: { enabled: false as boolean, catalogBase: "" as string },
 }
 
 export type ThemeConfig = typeof config
