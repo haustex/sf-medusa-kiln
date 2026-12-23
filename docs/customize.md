@@ -59,6 +59,7 @@ footer: {
 social: {
   footer: { instagram: "https://instagram.com/…", tiktok: "…", pinterest: "…", whatsapp: "https://wa.me/…" },
   sameAs: { facebook: "…", threads: "…", x: "…", linkedin: "…" },
+  sameAsOther: ["https://github.com/…"],
 },
 ```
 
@@ -72,6 +73,9 @@ Keys from `src/lib/social.ts`: `instagram`, `threads`, `facebook`, `tiktok`, `pi
 - Both lists, chat lines left out, make the Organization `sameAs` and one `<link rel="me" href>` per profile in
   `<head>` (every page), which is how search engines and the IndieWeb tie the profiles to the site. Icons:
   `src/modules/brand/glyphs.tsx` (Iconoir).
+- `sameAsOther` (optional): URLs of the brand's pages that are not one of the networks above, such as a GitHub
+  organization or a Wikidata item. They are appended to the Organization `sameAs` and appear nowhere else (no
+  `<link rel="me">`, no icon).
 
 ## markets
 

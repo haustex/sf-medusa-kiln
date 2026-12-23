@@ -48,8 +48,8 @@ export function organizationSchema(origin: string, countryCode: string) {
     ...(ORG.location ? { foundingLocation: { "@type": "Place", name: ORG.location } } : {}),
     ...(ORG.email || legal?.telephone ? { contactPoint: [contactPoint] } : {}),
     ...(knowsAbout.length ? { knowsAbout } : {}),
-    // the brand's profiles (theme.config.ts social), chat lines such as WhatsApp left out
-    sameAs: sameAsUrls(),
+    // the brand's profiles (theme.config.ts social), chat lines such as WhatsApp left out, then social.sameAsOther
+    sameAs: Array.from(new Set([...sameAsUrls(), ...((config.social as { sameAsOther?: string[] }).sameAsOther ?? []).filter(Boolean)])),
   }
 }
 

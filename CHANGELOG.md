@@ -3,6 +3,13 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.25.0] — 2026-12-23
+
+### Added
+- `social.sameAsOther` in `theme.config.ts` (optional list of URLs): pages of the brand that are not one of the
+  social networks, such as a GitHub organization. They are appended to the Organization `sameAs`; `<link rel="me">`
+  and the footer do not change.
+
 ## [0.24.1] — 2026-12-21
 
 ### Fixed

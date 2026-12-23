@@ -172,6 +172,8 @@ const config = {
    *   (wa.me): no rel="me".
    * - `sameAs`: profiles that exist but are not shown. Both lists (chat lines left out) go into the Organization
    *   `sameAs` and as `<link rel="me">` in <head>, so search engines and the IndieWeb can tie the profiles to the site.
+   * - `sameAsOther`: URLs of the brand's pages elsewhere that are not one of the networks above (a GitHub
+   *   organization, Wikidata): added to the Organization `sameAs` only, no `<link rel="me">`.
    */
   social: {
     footer: {
@@ -181,6 +183,7 @@ const config = {
       x: "https://x.com/",
     } as Partial<Record<SocialNetwork, string>>,
     sameAs: {} as Partial<Record<SocialNetwork, string>>,
+    sameAsOther: [] as string[],
   },
 
   /**
