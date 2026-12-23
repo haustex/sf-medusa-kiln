@@ -8,6 +8,7 @@ import config from "@theme"
 import Logo from "@modules/brand/logo"
 import Link from "@modules/common/components/app-link"
 import { Icon } from "@modules/ds/icons"
+import WebMcp from "@modules/webmcp"
 
 /**
  * Checkout chrome: back to the cart, the logo, "secure checkout"; no navigation, no search, no footer columns, so
@@ -49,6 +50,7 @@ export default async function CheckoutLayout(props: { children: React.ReactNode;
           ))}
         </footer>
       )}
+      {config.webmcp.enabled && <WebMcp market={countryCode.toLowerCase()} catalogBase={config.webmcp.catalogBase} storeName={config.brand.name} refresh />}
     </div>
   )
 }

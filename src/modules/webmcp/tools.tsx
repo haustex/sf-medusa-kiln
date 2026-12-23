@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useWebMCP } from "use-webmcp-tool"
 
 import { agentAddToCart, agentCart } from "@lib/data/webmcp"
@@ -11,6 +12,8 @@ export type WebMcpToolsProps = {
   /** theme.config.ts `webmcp.catalogBase`; empty = no catalogue tools */
   catalogBase: string
   storeName: string
+  /** The checkout (no cart panel there): after add_to_cart the page itself is read again, so it shows the new line and totals */
+  refresh?: boolean
 }
 
 type Args = Record<string, unknown>
@@ -32,7 +35,8 @@ const safe =
 const READS = { readOnlyHint: true }
 
 /** The shop's WebMCP tools, registered while this component is mounted (loaded by ./index only where the API exists) */
-export default function WebMcpTools({ market, catalogBase, storeName }: WebMcpToolsProps) {
+export default function WebMcpTools({ market, catalogBase, storeName, refresh }: WebMcpToolsProps) {
+  const router = useRouter()
   const base = catalogBase.replace(/\/$/, "")
   const context = { address_country: market.toUpperCase() }
 
@@ -71,7 +75,7 @@ export default function WebMcpTools({ market, catalogBase, storeName }: WebMcpTo
 
   useWebMCP<Args, unknown>({
     name: "add_to_cart",
-    description: "Add a product variant to the visitor's own cart on this site and open the cart panel so they see it; use it once the visitor has chosen a product and a variant. It adds to what is already in the cart and takes no payment. Returns the added line and the whole cart with totals in minor currency units. Products that are sold out, or made to order and sold by quote, are refused with the reason.",
+    description: "Add a product variant to the visitor's own cart on this site and show it to them (the cart panel opens); use it once the visitor has chosen a product and a variant. It adds to what is already in the cart and takes no payment. Returns the added line and the whole cart with totals in minor currency units. Products that are sold out, or made to order and sold by quote, are refused with the reason.",
     inputSchema: {
       type: "object",
       properties: {
@@ -84,7 +88,8 @@ export default function WebMcpTools({ market, catalogBase, storeName }: WebMcpTo
       const result = await agentAddToCart({ variantId: String(a.variant_id ?? ""), quantity: a.quantity === undefined ? 1 : Number(a.quantity), countryCode: market })
       if (result && !("error" in result)) {
         notifyCartUpdated()
-        openCart()
+        if (refresh) router.refresh()
+        else openCart()
       }
       return result
     }),
@@ -107,6 +112,7 @@ export default function WebMcpTools({ market, catalogBase, storeName }: WebMcpTo
       if ("error" in cart) return cart
       if (!cart.item_count) return { error: "The cart is empty. Add a product with add_to_cart first." }
       const url = new URL(cart.checkout_url, window.location.origin).toString()
+      if (window.location.pathname === new URL(url).pathname) return { checkout_url: url, navigating: false, item_count: cart.item_count, note: "The visitor is already on the checkout page." }
       // after the answer has gone back: a navigation ends this document and its tools
       window.setTimeout(() => window.location.assign(url), 400)
       return { checkout_url: url, navigating: true, item_count: cart.item_count }

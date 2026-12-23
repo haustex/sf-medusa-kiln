@@ -3,6 +3,16 @@
 All notable changes to Kiln. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org).
 
+## [0.26.1] — 2026-12-23
+
+### Fixed
+- WebMCP: the product page's buy form carried declarative `toolname="add_to_cart"` attributes from the starter. With
+  a real origin trial token that form tool took the name, so on product pages `add_to_cart` was the form (quantity
+  only) and not the tool described in README. The attributes are gone: the theme declares no tool in HTML, so with
+  `webmcp.enabled: false` no tool is registered at all, and with it on the same tools exist on every page.
+- WebMCP: the tools are registered on the checkout too. There `add_to_cart` re-reads the page (no cart panel), and
+  `start_checkout` answers that the visitor is already there instead of navigating.
+
 ## [0.26.0] — 2026-12-23
 
 ### Added

@@ -9,7 +9,8 @@ type ModelContext = { registerTool?: unknown; waitForToolsUntil?: (promise: Prom
 /**
  * WebMCP (theme.config.ts `webmcp`, off by default; experimental, a Chrome origin trial): where the browser offers
  * `document.modelContext`, the shop's tools for an agent in the browser are loaded and registered (./tools). This
- * loader is all a browser without the API ever gets: one check, no request, nothing rendered.
+ * loader is all a browser without the API ever gets: one check, no request, nothing rendered. It is mounted by the
+ * main layout and the checkout layout; nothing else in the theme declares a tool (no `toolname` form attributes).
  *
  * The check runs right at hydration, not when the browser is idle: agents read a page's tools within a few seconds
  * of loading it. It names `document.modelContext.registerTool` on purpose: an API of another shape is left alone,

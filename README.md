@@ -230,6 +230,9 @@ How it behaves:
   (`product.quote`), a hidden product or a sold-out variant is refused with the reason, and one call adds 1 to 10
   units. It is the visitor's cookie cart, so the header count and the cart panel show what the agent did.
 - No tool takes payment or places an order. `start_checkout` only navigates.
+- The same tools exist on every shop page and on the checkout (there `add_to_cart` re-reads the page instead of
+  opening the cart panel). The theme declares no tool in HTML (`toolname` form attributes): with `enabled: false`
+  nothing is registered at all.
 - A tool never throws: every failure comes back as `{ error: "…" }`.
 - `catalogBase` is the address of a UCP catalogue API that answers `POST {catalogBase}/catalog/search` and
   `POST {catalogBase}/catalog/lookup`. Leave it empty and the two catalogue tools are not registered.

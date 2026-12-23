@@ -168,7 +168,7 @@ export default function BuyBox({ productId, title, countryCode, currency, option
 
   return (
     <>
-      <form ref={formRef} method="post" action={actionUrl} onSubmit={submit} className="flex flex-col gap-stack-lg" {...{ toolname: "add_to_cart", tooldescription: "Add the selected product variant to the shopping cart" }}>
+      <form ref={formRef} method="post" action={actionUrl} onSubmit={submit} className="flex flex-col gap-stack-lg">
         <input type="hidden" name="product_id" value={productId} />
         {!options.length && variant && <input type="hidden" name="variant_id" value={variant.id} />}
 
